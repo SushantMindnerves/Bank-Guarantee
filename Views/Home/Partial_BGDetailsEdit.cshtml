@@ -1,0 +1,167 @@
+﻿@using BG.Models
+@{
+    string FilePath = System.Web.Configuration.WebConfigurationManager.AppSettings["DownloadingPath"].ToString();
+}
+<style>
+    th {
+        font-size: 12px;
+    }
+
+    tr {
+        font-size: 12px;
+    }
+
+    td, th {
+        padding: 0.55rem;
+    }
+</style>
+<table id="tblBGDetails_QueryToInitiator" class="display" cellspacing="0" border="0" style="margin-top:10px; width:100%">
+    <thead>
+        <tr>
+            <th style="width:120px"> Type of BG </th>
+            <th style="width: 120px"> SBU	 </th>
+            @*<th style="width: 120px"> Vertical </th>*@
+            <th style="width: 150px"> Beneficiary Name </th>
+            <th style="width: 120px"> Company </th>
+            <th style="width: 100px"> BG Amount </th>
+            <th style="width: 70px"> BG Currency	</th>
+            <th style="width: 100px"> Ex. Rate	</th>
+            <th style="width: 110px "> Conversion value in INR </th>
+            <th style="width: 120px"> Expiry Date </th>
+            <th style="width: 120px"> Claim / Validity Date </th>
+            <th style="width: 200px"> Purpose of BG- Brief as per Contract / Milestone </th>
+            <th style="width: 200px"> BG release Brief as per Contract / Milestone </th>
+        </tr>
+    </thead>
+    <tbody>
+
+        @if (ViewBag.BGList != null && ViewBag.BGList.Count > 0)
+        {
+            foreach (var item in ViewBag.BGList)
+            {
+                <tr>
+                    <td>
+                        <select id="BGType" name="BGType" class="form-control">
+                            @foreach (var iteml in ViewBag._BGMasterList)
+                            {
+                                <option value="@iteml.Type" @(iteml.Type == item.BGType ? "selected" : "")>@iteml.Type</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+
+                        <select id="BU" name="BU" class="form-control">
+                            @foreach (var item_BU in ViewBag._BUMasterList)
+                            {
+                                <option value="@item_BU.Name" @(item_BU.Name == item.SBU ? "selected" : "")>@item_BU.Name</option>
+                            }
+                        </select>
+
+                    </td>
+                    @*<td>
+                        <select id="Vertical" name="Vertical" class="form-control">
+                            @foreach (var item_Vert in ViewBag._VerticalMasterList)
+                            {
+                                <option value="@item_Vert.Name" @(item_Vert.Name == item.Vertical ? "selected" : "")>@item_Vert.Name</option>
+                            }
+                        </select>
+                    </td>*@
+                    <td>
+                        <input type="text" class="form-control" id="txtBenName" name="txtBenName" disabled value="@item.BenName" style="width: 150px" />
+                    </td>
+                    <td>
+                        <select id="Company" name="Company" class="form-control">
+                            @foreach (var item_Comp in ViewBag._CompanyMasterList)
+                            {
+                                <option value="@item_Comp.Name" @(item_Comp.Name == item.CompCode_Name ? "selected" : "")>@item_Comp.Name</option>
+                            }
+                        </select>
+
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" id="txtBGAmount" name="txtBGAmount" value="@item.BGAmount" style="width:100px; text-align:right" onkeypress="return /[0-9.]/i.test(event.key)" />
+                    </td>
+                    <td>
+                        <select id="Currency" name="Currency" class="form-control">
+                            @foreach (var item_Currency in ViewBag._CurrencyMasterList)
+                            {
+                                <option value="@item_Currency.Name" @(item_Currency.Name == item.BGCurrency ? "selected" : "")>@item_Currency.Name</option>
+                            }
+                        </select>
+
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" id="txtExRate" value="@item.ExRate" style=" width: 100px;text-align:right" onkeypress="return /[0-9.]/i.test(event.key)" />
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" id="txtConValue" name="txtConValue" disabled value="@item.ConValue" style="width: 100px; text-align: right" />
+                    </td>
+
+                    <td>
+                        <input type="text" class="form-control" id="ExpiryDate" value="@item.ExpiryDate" style="width:150px" />
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" id="txtValidityDate" value="@item.ValidityDate" style="width:150px" />
+                    </td>
+                    <td>  <input type="text" class="form-control" id="txtPurBG" name="txtPurBG" value="@item.PurposeOfBG" style="width: 220px" /> </td>
+                    <td>
+                        <input type="text" class="form-control" id="txtBGRel" name="txtBGRel" value="@item.BGRelease" style="width: 220px" />
+                    </td>
+                   
+
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+<script>
+    $(document).ready(function () {
+        $("#tblBGDetails_QueryToInitiator").DataTable({
+            bFilter: false,
+            bLengthChange: false,
+            bInfo: false,
+            paging: false
+        });
+    });
+    $("input[name='IssueDate'], input[name='ExpiryDate'], input[name='Claimdate']").datepicker({
+        dateFormat: 'dd-MM-yy', // Adjust the date format as needed
+        changeMonth: true,
+        changeYear: true
+    });
+
+    $("input[name='ActualBGAmount']").keyup(function () {
+        if ($(this).val().indexOf('.') != -1) {
+            if ($(this).val().split(".")[1].length > 2) {
+                if (isNaN(parseFloat(this.value))) return;
+                this.value = parseFloat(this.value).toFixed(2);
+            }
+        }
+        return this; //for chaining
+    });
+    $("#Currency").on('change', function () {
+        var Currency = document.getElementById('Currency').value;
+
+        if (Currency == "INR") {
+            $("#txtExRate").val('1');
+
+            //Cal
+            var BGAmt = document.getElementById('txtBGAmount').value;
+            var Result = BGAmt * 1;
+            $("#txtConValue").val(Result);
+
+            document.getElementById("txtExRate").disabled = true;
+        }
+        else {
+            $("#txtExRate").val('');
+            $("#txtConValue").val('');
+            document.getElementById("txtExRate").disabled = false;
+        }
+
+
+    });
+</script>
+
+
+
+
+

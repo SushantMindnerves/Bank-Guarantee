@@ -1,0 +1,78 @@
+﻿
+@using BG.Models
+
+
+<style>
+    th {
+        font-size: 12px;
+    }
+
+    tr {
+        font-size: 12px;
+    }
+
+   
+
+    td, th {
+        padding: 0.55rem;
+    }
+    #Table_ApproverAddDoc .dataTables_empty {
+        display: none;
+    }
+</style>
+<table id="Table_ApproverAddDoc" class="table table-striped table-bordered nowrap" cellspacing="0" border="0" style="margin-top:10px; width:50%">
+    <thead>
+
+
+        <tr>
+            <th width="400px">File Name</th>
+            <th width="200px">Type</th>
+            <th width="100px">File Size ( in MB )</th>
+            <th width="50px">Action</th>
+
+
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (ViewBag.Attachments != null && ViewBag.Attachments.Count > 0)
+        {
+            int a = 0;
+            foreach (var item in ViewBag.Attachments)
+            {
+
+
+                <tr>
+                    <td>
+                        @item.FileName
+
+                    </td>
+                    <td>
+                        @item.FileType
+
+                    </td>
+                    <td>
+                        @item.FileSize
+                    </td>
+                    <td class="dt-center">
+                        <a @*href="javascript:void(o)"*@ class="btn btn-sm btn-danger init" id="btnDelete" onclick="RemoveAttachment('@item.FileName', this)" data-toggle="tooltip" title="Delete Attachment"><i class="fa fa-trash-o"></i></a> <span class="init"> | </span>
+                    </td>
+
+
+                </tr>
+                a++;
+            }
+        }
+    </tbody>
+</table>
+<script>
+    $(document).ready(function () {
+        $("#Table_ApproverAddDoc").DataTable({
+            bFilter: false,
+            bLengthChange: false,
+            bInfo: false,
+            paging: false,
+            
+        });
+    });
+</script>

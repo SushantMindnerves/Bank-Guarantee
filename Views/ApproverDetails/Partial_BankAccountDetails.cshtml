@@ -1,0 +1,152 @@
+﻿@using BG.Models
+@{
+    string FilePath = System.Web.Configuration.WebConfigurationManager.AppSettings["DownloadingPath"].ToString();
+}
+<style>
+    th {
+        font-size: 12px;
+    }
+
+    tr {
+        font-size: 12px;
+    }
+
+    td, th {
+        padding: 0.55rem;
+    }
+</style>
+<div class="table-responsive">
+    <table id="Tbl_BankDetails" class="table table-striped table-bordered nowrap" cellspacing="0" border="0" style="margin-top:10px; width:100%">
+        <thead>
+            <tr>
+                <th style="display:none">Bank Account Id</th>
+                <th style="display:none">Request Id</th>
+                <th style="width:230px">Limit</th>
+                <th style="width:80px">BG Amount</th>
+                <th style="width:80px">Con. Value In INR</th>
+                <th style="width:80px">Comm. Amount</th>
+                <th style="width:50px">GST</th>
+                <th style="width:80px">Total Comm. Amt</th>
+                <th style="width:150px">Bank Name</th>
+                <th style="width: 150px">Branch Name </th>
+                <th style="width:105px">Account Number</th>
+                <th style="width:100px">IFSC</th>
+                <th style="width:105px">BG No </th>
+                <th style="width: 105px">Issue Date</th>
+                <th style="width: 120px">Actual BG Comm. Amount</th>
+                <th style="width: 115px">Expiry Date</th>
+                <th style="width: 115px">Claim Date</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @if (ViewBag.BankListDetails.Count > 0)
+            {
+                foreach (var item in ViewBag.BankListDetails)
+                {
+                    var BGNoid = "txtBGNo" + item.BankAccountId;
+                    var IssueDateid = "txtIssueDate" + item.BankAccountId;
+                    var ActualBGAmountid = "txtActualBGAmount" + item.BankAccountId;
+                    var ExpiryDateid = "txtExpiryDate" + item.BankAccountId;
+                    var Claimdateid = "txtClaimdate" + item.BankAccountId;
+                   
+                    <tr>
+                        <td style="display:none">@item.BankAccountId</td>
+                        <td style="display:none">@item.RequestId</td>
+                        <td>@item.Limit</td>
+                        <td style="text-align:right">@item.BGAmount</td>
+                        <td style="text-align:right">@item.ConValueInINR</td>
+                        <td style="text-align:right">@item.CommisionAmount</td>
+                        <td style="text-align:right">@item.GST</td>
+                        <td style="text-align:right">@item.TotalCommAmount</td>
+                        <td>@item.BankName</td>
+                        <td>@item.BranchName </td>
+                        <td>@item.AcountNumber </td>
+                        <td>@item.IFSC </td>
+                        <td>
+                            <input type="text" class="form-control" id=@BGNoid name="BGNo" placeholder="Enter BG No" autocomplete="off" style="width:125px" />
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" id=@IssueDateid name="IssueDate" placeholder="Select Issue Date" autocomplete="off" style="width: 125px" />
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" id=@ActualBGAmountid name="ActualBGAmount" placeholder="Enter Actual BG Commission Amount" style="width: 140px;text-align:right" autocomplete="off" onkeypress="return /^(\d*\.)?\d*$/i.test(this.value + event.key)" />
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" id=@ExpiryDateid name="ExpiryDate" placeholder="Select Expiry Date " autocomplete="off" style="width: 134px" />
+                        </td>
+                        <td>
+                            <input type="text" class="form-control" id=@Claimdateid name="Claimdate" placeholder="Select Claim Date " autocomplete="off" style="width: 134px " />
+                        </td>
+
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+    <script>
+        $(document).ready(function () {
+            $("#Tbl_BankDetails").DataTable({
+                bFilter: false,
+                bLengthChange: false,
+                bInfo: false,
+                paging: false
+            });
+        });
+        $("input[name='ExpiryDate']").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeMonth: true,
+            changeYear: true,
+            minDate: new Date(),
+            onSelect: function (selectedDate) {
+                $("input[name='Claimdate']").datepicker('option', 'minDate', selectedDate);
+            }
+        });
+
+        $("input[name='IssueDate']").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeMonth: true,
+            changeYear: true,
+            /*minDate: new Date(),*/
+            onSelect: function (selectedDate) {
+                $("input[name='ExpiryDate']").datepicker('option', 'minDate', selectedDate);
+            }
+        });
+
+        //var minDateForIssue = new Date();
+        //minDateForIssue.setDate(minDateForIssue.getDate() - 7);
+
+        //$("input[name='IssueDate']").datepicker({
+        //    dateFormat: 'dd-MM-yy',
+        //    changeMonth: true,
+        //    changeYear: true,
+        //    minDate: minDateForIssue,
+        //    maxDate: new Date(),
+        //    onSelect: function (selectedDate) {
+        //        $("input[name='ExpiryDate']").datepicker('option', 'minDate', selectedDate);
+        //    }
+        //});
+
+        $("input[name='Claimdate']").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeMonth: true,
+            changeYear: true,
+            minDate: new Date()
+        });
+
+        $("input[name='ActualBGAmount']").keyup(function () {
+            if ($(this).val().indexOf('.') != -1) {
+                if ($(this).val().split(".")[1].length > 2) {
+                    if (isNaN(parseFloat(this.value))) return;
+                    this.value = parseFloat(this.value).toFixed(2);
+                }
+            }
+            return this; //for chaining
+        });
+    </script>
+
+
+
+

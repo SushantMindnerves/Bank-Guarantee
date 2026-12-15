@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Bank Guarantee Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta content="Admin Dashboard" name="description" />
+    <meta content="ThemeDesign" name="author" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <link rel="shortcut icon" href="~/Content/images/S_Favicon_Green.png">
+
+    <!-- DataTables -->
+    <link href="~/Content/plugins/datatables/jquery.dataTables.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/plugins/datatables/responsive.bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/plugins/datatables/dataTables.bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/plugins/timepicker/bootstrap-timepicker.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <link href="~/Content/css/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/css/icons.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/css/style.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/Site.css" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.12.0/themes/cupertino/jquery-ui.css" />
+
+    @*Changed for audit Point*@
+    @*<script src="~/Scripts/jquery-3.4.1.min.js"></script>*@
+    <!-- <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script> -->
+    <script src="~/Content/js/jquery-3.7.1.min.js"></script>
+
+    <script src="~/Content/plugins/jquery-ui/jquery-ui.min.js"></script>
+
+    <!--Toastr -->
+    <link href="~/Content/toastr/toastr.css" rel="stylesheet" />
+    <script src="~/Content/toastr/toastr.js"></script>
+
+    <!-- Datatables-->
+    <script src="~/Content/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/Content/plugins/datatables/dataTables.bootstrap.js"></script>
+    <script src="~/Content/plugins/datatables/dataTables.responsive.min.js"></script>
+    <script src="~/Content/plugins/datatables/responsive.bootstrap.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+
+
+
+
+
+</head>
+<body class="fixed-left">
+    <!-- Begin page -->
+    <div id="wrapper">
+        @Html.Partial("_PartialTopBar")
+        @Html.Partial("_PartialSideBar")
+
+        <!-- Start right Content here -->
+        <div class="content-page">
+
+            <!-- Start content -->
+            <div class="content">
+                @RenderBody()
+            </div>
+            <!-- content -->
+
+        </div>
+        <!-- End Right content here -->
+    </div>
+    <!-- END wrapper -->
+    <!-- jQuery  -->
+    <script src="~/Content/js/bootstrap.min.js"></script>
+    <script src="~/Content/js/modernizr.min.js"></script>
+    <script src="~/Content/js/detect.js"></script>
+    <script src="~/Content/js/fastclick.js"></script>
+    <script src="~/Content/js/jquery.slimscroll.js"></script>
+    <script src="~/Content/js/jquery.blockUI.js"></script>
+    <script src="~/Content/js/waves.js"></script>
+    <script src="~/Content/js/wow.min.js"></script>
+    <script src="~/Content/js/jquery.nicescroll.js"></script>
+    <script src="~/Content/js/jquery.scrollTo.min.js"></script>
+
+    <script src="~/Content/plugins/jquery-sparkline/jquery.sparkline.min.js"></script>
+
+
+    <script src="~/Content/pages/dashborad.js"></script>
+
+    <script src="~/Content/js/app.js"></script>
+    <script src="~/Content/js/Common.js"></script>
+
+    <!-- Plugins js -->
+    <script src="~/Content/plugins/timepicker/bootstrap-timepicker.js"></script>
+
+    <!-- Plugins Init js -->
+    <script src="~/Content/pages/form-advanced.js"></script>
+
+    <script>
+        $('.ui-datepicker-inline').css('display', 'none');
+    </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".open-left").click();
+            $(".loader").fadeOut("slow");
+            var res = @Html.Raw(Json.Encode(ViewBag.ResultMessage));
+            if (res != null)
+            {
+                if (res.IsSuccess)
+                {
+                    toastr.success(res.Msg, "Bank Guarantee Portal");
+                }
+                else if (res.IsWarn)
+                {
+                    toastr.warning(res.Msg, "Bank Guarantee Portal");
+                }
+                else if (res.IsInfo)
+                {
+                    toastr.info(res.Msg, "Bank Guarantee Portal");
+                }
+                else
+                {
+                    toastr.error(res.Msg, "Bank Guarantee Portal");
+                }
+            }
+        });
+    </script>
+</body>
+</html>

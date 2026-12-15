@@ -1,0 +1,68 @@
+﻿
+@using BG.Models
+@{
+    string FilePath = System.Web.Configuration.WebConfigurationManager.AppSettings["DownloadingPath"].ToString();
+}
+<style>
+    th {
+        font-size: 12px;
+    }
+
+    tr {
+        font-size: 12px;
+    }
+
+
+    td, th {
+        padding: 0.55rem;
+    }
+
+    .btn-sm1 {
+        padding: 5px 10px;
+        font-size: 10px;
+        line-height: 0.5;
+        border-radius: 3px;
+    }
+</style>
+<table id="Tbluploadfiles" class="display" cellspacing="0" border="0" style="margin-top:10px; width:99%">
+    <thead>
+        <tr>
+            <th style="width: 10px; display:none">File Id</th>
+            <th style="width: 150px;">File Name</th>
+            <th style="width: 100px;">File Type</th>
+            <th style="width: 80px;">Created On</th>
+            <th style="width: 100px;">Created By</th>
+            <th style="text-align:center">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (ViewBag.UploadedAttachment.Count > 0)
+        {
+            foreach (var item in ViewBag.UploadedAttachment)
+            {
+                <tr>
+                    <td style="display: none">@item.FileId</td>
+                    <td> @item.FileName</td>
+                    <td> @item.FileType</td>
+                    <td>@Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy hh:mm:ss") </td>
+                    <td> @item.CreatedBy</td>
+                    <td style="text-align:center"> <a id="btndownload" href="@Url.Action("Download","ApproverDetails", new { filename = item.FileName })" target="_blank" class="btn btn-sm1 btn-info"><i class="fa fa-download"></i></a></td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+<script>
+    $(document).ready(function ()
+    {
+        var RequestHistory = @Html.Raw(Json.Encode(ViewBag.RequestHistory));
+        if (RequestHistory[0].NextDepartment === 'Treasury' && RequestHistory[0].NextApproverLevel == "6")
+        {
+            $("#Tbluploadfiles th:last-child, #Tbluploadfiles td:last-child").hide();
+        }
+
+    $("#Tbluploadfiles").DataTable({
+        "aaSorting": [[0, "desc"]]
+    });
+});
+</script>

@@ -1,0 +1,193 @@
+﻿
+
+@using BG.Models
+@model IEnumerable<TaskModel>
+@{
+    ViewBag.Title = "Home";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["_UserInfo"];
+}
+<style>
+    th {
+        font-size: 12px;
+    }
+
+    tr {
+        font-size: 12px;
+    }
+
+
+    td, th {
+        padding: 0.55rem;
+    }
+</style>
+
+<body class="fixed-left">
+
+    <div class="content">
+        <div class="">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel panel-primary">
+
+
+                        <div class="panel-body">
+
+                            <div class="row ">
+                                <div class="col-md-12">
+                                    <br />
+                                    <br />
+
+
+
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading" style=" display: flex; justify-content: space-between; align-items: center;">
+                                                    <h3 class="panel-title" style="text-align:center">My Task </h3>
+                                                </div>
+                                                <br />
+                                                <div class="panel-body table-responsive">
+
+
+                                                    <table id="tblAssignedTicket" class="display" cellspacing="0" border="1" style="width:98%">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="width:30px">Sr.No</th>
+                                                                <th style="display:none">Request Id</th>
+                                                                <th>BG Soft. Number</th>
+                                                                <th>CustomerCode</th>
+                                                                <th>CustomerName</th>
+                                                                <th>BGAmount</th>
+                                                                <th>Status</th>
+                                                                <th>BG Request Date</th>
+                                                                <th>BG Pending With</th>
+                                                                <th style="text-align:center">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var item in ViewBag.AssineeTickets)
+                                                            {
+                                                                <tr>
+                                                                    <td>@item.SrNo</td>
+                                                                    <td style="display:none">@item.RequestId</td>
+                                                                    <td>@item.BGSoftNo</td>
+                                                                    <td>@item.CustomerCode</td>
+                                                                    <td>@item.CustomerName</td>
+                                                                    <td>@item.BGAmount</td>
+                                                                    <td>@item.Status</td>
+                                                                    <td>@Convert.ToDateTime(item.RequestedDate).ToString("dd-MMM-yy") </td>
+                                                                    <td>@item.NextUserDept</td>
+                                                                    <td style="text-align:center">
+                                                                        @if (item.StatusId == "4")
+                                                                        {
+                                                                            @*<a href="@Url.Action("Create", "Home", new { RequestId = item.RequestId, ActionType = "Edit" })" class="btn btn-sm btn-info grid-btn btn-view" data-toggle="tooltip" title="Edit"><i class="fa fa-edit"></i> </a>*@
+                                                                            <a href="@Url.Action("QueryToInitiator", "Home", new { RequestId = item.RequestId, Status=item.StatusId })" class="btn btn-sm btn-info grid-btn btn-view" data-toggle="tooltip" title="Edit"><i class="fa fa-edit"></i> </a>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <a href="@Url.Action("Approver", "ApproverDetails", new { RequestId = item.RequestId })" class="btn btn-sm btn-info grid-btn btn-view" data-toggle="tooltip" title="Edit"><i class="fa fa-edit"></i> </a>
+                                                                        }
+                                                                    </td>
+
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+
+
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading" style="display: flex; justify-content: space-between; align-items: center;">
+                                                    <h3 class="panel-title" style=" text-align:center">My Instance </h3>
+                                                    <a id="btncreaterequest" href="@Url.Action("Create","Home")" class="btn btn-sm card-right-btn" style=" border-color: white; margin-left: 11px; color: white"><i class="fa fa-plus-circle fa-1x "></i> Create New Request</a>
+                                                </div>
+                                                <br />
+                                                <div class="panel-body table-responsive">
+
+
+                                                    <table id="tblAssignedTicket" class="display" cellspacing="0" border="1" style="width:98%">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="width:30px">Sr.No</th>
+                                                                <th style="display:none">Request Id</th>
+                                                                <th>BG Soft. Number</th>
+                                                                <th>CustomerCode</th>
+                                                                <th>CustomerName</th>
+                                                                <th>BGAmount</th>
+                                                                <th>Status</th>
+                                                                <th>BG Request Date</th>
+                                                                <th>BG Pending With</th>
+                                                                <th style="text-align:center">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var item in Model)
+                                                            {
+                                                                <tr>
+                                                                    <td>@item.SrNo</td>
+                                                                    <td style="display:none">@item.RequestId</td>
+                                                                    <td>@item.BGSoftNo</td>
+                                                                    <td>@item.CustomerCode</td>
+                                                                    <td>@item.CustomerName</td>
+                                                                    <td>@item.BGAmount</td>
+                                                                    <td>@item.Status</td>
+                                                                    <td>@Convert.ToDateTime(item.RequestedDate).ToString("dd-MMM-yy") </td>
+                                                                    <td>@item.NextUserDept</td>
+                                                                    <td style="text-align:center">
+                                                                        @if (item.StatusId == "1")
+                                                                        {
+                                                                            @*<a href="@Url.Action("Create","Home", new { RequestId = item.RequestId, ActionType="Edit" })" class="btn btn-sm btn-info grid-btn btn-view" data-toggle="tooltip" title="Edit"><i class="fa fa-edit"></i> </a>*@
+                                                                            <a href="@Url.Action("QueryToInitiator","Home", new { RequestId = item.RequestId, Status=item.StatusId })" class="btn btn-sm btn-info grid-btn btn-view" data-toggle="tooltip" title="Edit"><i class="fa fa-edit"></i> </a>
+                                                                        }
+                                                                        <a href="@Url.Action("InitiatorView","Home", new { RequestId = item.RequestId })" class="btn btn-sm btn-info grid-btn btn-view" data-toggle="tooltip" title="View"><i class="fa fa-eye"></i> </a>
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- end row -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div> <!-- container -->
+</body>
+<script type="text/javascript">
+    $(document).ready(function () {
+        var sessionVal = @Html.Raw(Json.Encode(Session["_UserInfo"]));
+        debugger;
+        var UserDomainId = sessionVal.DomainID;
+        if (UserDomainId == "38083" || UserDomainId == "38421"
+            || UserDomainId == "DINESHD" || UserDomainId == "37720" || UserDomainId == "41566")
+        //if (UserDomainId == "39772" || UserDomainId == "38340" || UserDomainId == "41508"
+        //    || UserDomainId == "40939" || UserDomainId == "31352"
+        //    || UserDomainId == "ARPITJ" || UserDomainId == "33564" || UserDomainId == "BPETER"
+        //    || UserDomainId == "SRUSHIRAJ" || UserDomainId == "BTAPALE" || UserDomainId == "SHET"
+        //    || UserDomainId == "41420")
+        {
+            document.getElementById("btncreaterequest").style.display = "none"
+        }
+        $("#tblRaiseTicket, #tblAssignedTicket").DataTable({ order: [[1, 'desc']] });
+    });
+
+
+
+</script>

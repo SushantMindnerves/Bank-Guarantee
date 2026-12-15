@@ -1,0 +1,63 @@
+﻿@using BG.Models
+@{
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["_UserInfo"];
+}
+
+<!-- ========== Left Sidebar Start ========== -->
+<div class="left side-menu">
+    <div class="sidebar-inner slimscrollleft">
+
+        <div id="sidebar-menu" class="MenuFont">
+
+            <ul>
+                <li>
+                    <a href="@Url.Action("Index", "Task")" class="waves-effect">
+                        <i class="ti-home"></i>
+                        <span> Dashboard </span>
+                    </a>
+                </li>
+
+
+
+                @*<li class="has_sub">
+                        <a href="javascript:void(0);" class="waves-effect"><i class="ti-wand"></i> <span> Master </span> <span class="pull-right"><i class="mdi mdi-plus"></i></span></a>
+                        <ul class="list-unstyled">
+                            <li><a href="@Url.Action("Index", "Master")">Driver Details</a></li>
+                            <li><a href="@Url.Action("VehicleReg_Index", "Master")">Vehicle Registration</a></li>
+                            <li><a href="icons-fontawesome.html">Font awesome</a></li>
+                            <li><a href="icons-themify.html">Themify Icons</a></li>
+                        </ul>
+                    </li>*@
+
+
+                @if (_userInfo.RoleId ==1)
+                {
+
+                    <li class="has_sub">
+                        <a href="javascript:void(0);" class="waves-effect"><i class="fa fa-user"></i> <span> Admin </span> <span class="pull-right"><i class="mdi mdi-plus"></i></span></a>
+                        <ul class="list-unstyled">
+                            <li>
+                                <a href="@Url.Action("Index", "Admin")" class="waves-effect">
+                                    <i class="fa fa-user" aria-hidden="true"></i>
+                                    <span>Approver Details </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                }
+
+
+
+                <li>
+                    <a href="@Url.Action("LogOut", "Login")" class="waves-effect">
+                        <i class="fa fa-sign-out" aria-hidden="true"></i>
+                        <span> Sign Out </span>
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+</div>
+<!-- Left Sidebar End -->

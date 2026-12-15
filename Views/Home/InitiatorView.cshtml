@@ -1,0 +1,669 @@
+﻿
+
+@using System.Web.Optimization
+@using BG.Models
+@model BG.Models.BGModel
+@*@{ UserInfo CurUsr = (UserInfo)HttpContext.Current.Session["_NDCUser"]; }*@
+@{
+    ViewBag.Title = "BG";
+}
+<style>
+    .dropbtn {
+        background-color: #04AA6D;
+        color: white;
+        padding: 16px;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+    }
+
+        .dropbtn:hover, .dropbtn:focus {
+            background-color: #3e8e41;
+        }
+
+    #Inp_CustCode {
+        box-sizing: border-box;
+        background-image: url('searchicon.png');
+        background-position: 14px 12px;
+        background-repeat: no-repeat;
+        font-size: 16px;
+        padding: 14px 20px 12px 168px;
+        border: none;
+        border-bottom: 1px solid #ddd;
+    }
+
+        #Inp_CustCode:focus {
+            outline: 3px solid #ddd;
+        }
+
+    .dropdown {
+        position: relative;
+        display: inline-block;
+    }
+
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #f6f6f6;
+        min-width: 230px;
+        overflow: auto;
+        border: 1px solid #ddd;
+        z-index: 1;
+    }
+
+        .dropdown-content a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+
+    #IdCustCode {
+        max-height: 250px;
+        overflow-y: auto;
+    }
+
+    .dropdown a:hover {
+        background-color: #ddd;
+    }
+
+    .show {
+        display: block;
+    }
+
+    #Inp_CustCode {
+        width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+    }
+
+    #IdCustCode {
+        max-height: 150px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+        #IdCustCode a {
+            display: block;
+            padding: 8px;
+            text-decoration: none;
+            color: #333;
+        }
+
+            #IdCustCode a:hover {
+                background-color: #f4f4f4;
+            }
+</style>
+
+<body class="fixed-left">
+
+    <div class="content">
+        <div class="">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title" style="text-align:center">Initiator Request</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <br />
+                                    <div class="row" style="border: 1px solid #e1dbdbfc">
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading">
+                                                    <h3 class="panel-title" style="text-align:center"> Details </h3>
+                                                </div>
+
+                                                @Html.HiddenFor(m => m.RequestId)
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Request Date :</label> 
+                                                    <div>
+                                                        @Html.TextBoxFor(m => m.RequestDate, new { @class = "form-control", @autocomplete = "off", placeholder = "Request Date", disabled = "disabled" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Requester Name :</label> 
+                                                    <div>
+                                                        @Html.TextBoxFor(m => m.RequestorName, new { @class = "form-control", @autocomplete = "off", placeholder = "Requester Name", disabled = "disabled" })
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Customer Code :</label> 
+                                                    <div>
+                                                        <div>
+
+                                                            @Html.TextBoxFor(m => m.CustomerCode, new { @class = "form-control", @autocomplete = "off", placeholder = "Select Customer Code", @onclick = "CustCode_Display()", @onkeypress = "return /[0-9.]/i.test(event.key)", disabled = "disabled" })
+                                                            <div id="IdCustCode" class="dropdown-content">
+                                                                <input type="text" placeholder="Search Customer Code" id="Inp_CustCode" onkeyup="Filter_CustCode()" autocomplete="off">
+                                                                @foreach (var customerCode in ViewBag.CustomerCode)
+                                                                {
+                                                                    <a href="#" onclick="setCustomerCode('@customerCode.CustomerCode_CustomerName')">@customerCode.CustomerCode_CustomerName</a>
+                                                                }
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Customer Name :</label>
+                                                    <div>
+                                                        @Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control", @autocomplete = "off", placeholder = "Customer Name", disabled = "disabled" })
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Project State :</label> 
+                                                    <div>
+                                                        @Html.DropDownListFor(m => m.ProjectState, new SelectList(ViewBag.StateList, "Id", "State"), "Select State", new { @class = "form-control", @onchange = "FillSite()", disabled = "disabled" })
+                                                    </div><br />
+                                                </div>
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Project Site :</label> 
+                                                    <div>
+                                                        @Html.DropDownListFor(m => m.ProjectSite, new SelectList(Enumerable.Empty<SelectListItem>(), "Id", "Name"),  "Select Project Site", new { @class = "form-control", disabled = "disabled" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-8 m-t-10"></div>
+                                            </div>
+                                        </div>
+
+                                    </div><br />
+
+                                    <div class="row">
+
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                @*<div class="panel-heading">
+            <h3 class="panel-title" style="text-align:center">Bank Guarantee Details </h3>
+        </div>*@
+
+                                                <i class="fa fa-file-archive-o"></i> @Html.Label("Bank Guarantee Details: ") <br />
+                                                <div class="panel-body table-responsive">
+                                                    <div class="form-group">
+
+                                                        <table id="Tbl_BGDetailsApprover" class="display" cellspacing="0" border="0" style="margin-top:10px; width:100%">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th style="display:none">Bank Id</th>
+                                                                    <th>BG Type</th>
+                                                                    <th style="width:100px">SBU</th>
+                                                                    <th>Beneficiary Name </th>
+                                                                    <th style="width:90px">Company</th>
+                                                                    <th>Amount </th>
+                                                                    <th>Currency </th>
+                                                                    <th>Ex. Rate </th>
+                                                                    <th>Conversion value in INR </th>
+                                                                    <th>Expiry Date </th>
+                                                                    <th>Validity Date </th>
+                                                                    <th>Purpose Of BG </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @if (ViewBag.BGList.Count > 0)
+                                                                {
+                                                                    foreach (var item in ViewBag.BGList)
+                                                                    {
+                                                                        <tr>
+                                                                            <td style="display:none">@item.BankId</td>
+                                                                            <td>@item.BGType</td>
+                                                                            <td>@item.SBU</td>
+                                                                            <td>@item.BenName </td>
+                                                                            <td>@item.CompCode_Name </td>
+                                                                            <td>@item.BGAmount </td>
+                                                                            <td>@item.BGCurrency </td>
+                                                                            <td>@item.ExRate </td>
+                                                                            <td>@item.ConValue </td>
+                                                                            <td>@item.ExpiryDate </td>
+                                                                            <td>@item.ValidityDate </td>
+                                                                            <td style="width:auto">@item.PurposeOfBG </td>
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" style=" border: 1px solid #e1dbdbfc">
+
+                                        @*<div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading" style=" display: flex; justify-content: space-between; align-items: center;">
+                                                    <h3 class="panel-title" style="text-align:center"> File Upload </h3>
+                                                    <a id="idviewfileCreate" class="btn btn-sm card-right-btn" style=" border-color: white; margin-left: 11px; color: white ;display:none" data-toggle="tooltip" onclick="ViewUploadedFile()" title="View Uploaded File">View Uploaded File</a>
+                                                </div>
+
+                                                
+                                               
+                                            </div>
+                                        </div>*@
+                                    </div><br />
+                                    <div class="row" style=" border: 1px solid #e1dbdbfc">
+
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading" style=" display: flex; justify-content: space-between; align-items: center;">
+                                                    <h3 class="panel-title" style="text-align:center"> Other Details </h3>
+                                                    <a id="idviewfileCreate" class="btn btn-sm card-right-btn" style=" border-color: white; margin-left: 11px; color: white ;display:none" data-toggle="tooltip" onclick="ViewUploadedFile()" title="View Uploaded File">View Uploaded File</a>
+                                                </div>
+                                                <div class="col-md-6 m-t-10">
+                                                    <label>Initiator Remarks:</label>
+
+                                                    @Html.TextAreaFor(m => m.InitiatorRemarks, new { @class = "form-control", @autocomplete = "off", placeholder = "Text Input", disabled = "disabled" })
+
+
+                                                </div>
+
+                                                <div class="col-md-6 m-t-10">
+                                                    <label>Initiator Note if any:</label>
+                                                    <div>
+                                                        @Html.TextAreaFor(m => m.InitiatorNote, new { @class = "form-control", @autocomplete = "off", placeholder = "Text Input", disabled = "disabled" })
+
+                                                    </div><br />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row" id="ID_BankAccount" style="display:none">
+                                            <div class="col-md-12">
+                                                <div class="panel panel-primary">
+                                                    <i class="fa fa-file-archive-o"></i> @Html.Label(" Bank Account Details: ") <br />
+                                                    <div class="panel-body table-responsive">
+                                                        <table id="TresurayDetails_tblBankAccountDetails" class="table table-striped table-bordered nowrap" width="100%" style="">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th style="width: 100px"> BG Amount</th>
+                                                                    <th style="width: 100px"> Commision Amount</th>
+                                                                    <th style="width: 200px"> Bank Name</th>
+                                                                    <th style="width: 200px"> Branch Name</th>
+                                                                    <th style="width: 200px"> Acount Number </th>
+
+                                                                    <th style="width: 100px"> BG No </th>
+                                                                    <th style="width: 100px"> Issue Date</th>
+                                                                    <th style="width: 100px"> Comm. Amount </th>
+                                                                    <th style="width: 100px"> Expiry Date </th>
+                                                                    <th style="width: 100px"> Claim Date </th>
+                                                                    <th hidden>Bank Account Id</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+
+                                                                @if (ViewBag.BankListDetails != null && ViewBag.BankListDetails.Count > 0)
+                                                                {
+                                                                    foreach (var item in ViewBag.BankListDetails)
+                                                                    {
+                                                                        <tr>
+                                                                            <td>@item.BGAmount</td>
+                                                                            <td>@item.CommisionAmount</td>
+                                                                            <td>@item.BankName</td>
+                                                                            <td>@item.BranchName </td>
+                                                                            <td>@item.AcountNumber </td>
+
+                                                                            <td>@item.BGNo </td>
+                                                                            @if (item.IssueDate != "")
+                                                                            {
+                                                                                <td>@Convert.ToDateTime(item.IssueDate).ToString("dd-MMM-yyyy") </td>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <td></td>
+                                                                            }
+
+                                                                            <td>@item.ActualBGCommisionAmount </td>
+                                                                            @if (item.ExpiryDate != "")
+                                                                            {
+                                                                                <td>@Convert.ToDateTime(item.ExpiryDate).ToString("dd-MMM-yyyy") </td>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <td></td>
+                                                                            }
+                                                                            @if (item.ClaimDate != "")
+                                                                            {
+                                                                                <td>@Convert.ToDateTime(item.ClaimDate).ToString("dd-MMM-yyyy") </td>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <td></td>
+                                                                            }
+                                                                            <td hidden>@item.BankAccountId</td>
+
+                                                                        </tr>
+                                                                    }
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row" id="HistoryDetails" style="display:none">
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                    <i class="fa fa-file-archive-o"></i> @Html.Label("Request History: ")
+                                                    @if (ViewBag.RequestHistory != null)
+                                                    {
+                                                        <div id="UploadDocs">
+                                                            @Html.Partial("Partial_RequestHistory")
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                   
+
+                                </div>
+
+                            </div>
+
+                            @*}*@
+
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div> <!-- container -->
+    @*Modal Pop UP*@
+    <div class="modal fade" id="ViewUploadedFileApprover" tabindex="-1" role="dialog" aria-labelledby="DocumentModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content" style="height: 580px;">
+                <div class="modal-header alert alert-info">
+                    <h4 class="modal-title" id="DocumentModalLabel"> <span id="lblFoldName"></span>Uploaded Document</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body" style="height:470px;overflow-y: auto;">
+
+                    @if (ViewBag.UploadedAttachment != null)
+                    {
+                       <table id="Tbluploadfiles" class="display" cellspacing="0" border="0" style="margin-top:10px; width:99%">
+                           <thead>
+                               <tr>
+                                   <th style="width: 10px;display:none">File Id</th>
+                                   <th style="width: 150px;">File Name</th>
+                                   <th style="width: 100px;">File Type</th>
+                                   <th style="width: 80px;">Created On</th>
+                                   <th style="width: 130px;">Created By</th>
+                                   <th style="text-align: center; width: 50px">Action</th>
+                               </tr>
+                           </thead>
+                           <tbody>
+                               @if (ViewBag.UploadedAttachment.Count > 0)
+                               {
+                                   foreach (var item in ViewBag.UploadedAttachment)
+                                   {
+                                       <tr>
+                                           <td style="display: none"> @item.FileId</td>
+                                           <td> @item.FileName</td>
+                                           <td> @item.FileType</td>
+                                           <td>@Convert.ToDateTime(item.CreatedOn).ToString("dd-MMM-yyyy hh:mm:ss") </td>
+                                           <td> @item.CreatedBy</td>
+                                           <td style="text-align:center">
+                                               <a href="@Url.Action("Download","ApproverDetails", new {filename = item.FileName })" target="_blank" class="btn btn-sm1 btn-info"><i class="fa fa-download"></i></a>
+                                           </td>
+                                       </tr>
+                                   }
+                               }
+                           </tbody>
+                       </table>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+<script type="text/javascript">
+   
+    const dt = new DataTransfer();
+    var fileData = new FormData();
+    $(document).ready(function () {
+        
+
+      var sessionVal = @Html.Raw(Json.Encode(Session["_UserInfo"]));
+        var model = @Html.Raw(Json.Encode(Model));
+        document.getElementById("idviewfileCreate").style.display = "block"
+        document.getElementById("HistoryDetails").style.display = "block"
+        document.getElementById("ID_BankAccount").style.display = "block"
+
+        $("#Tbluploadfiles").DataTable({
+            "aaSorting": [[0, "desc"]]
+        });
+
+
+         @*ActionType = @Html.Raw(Json.Encode(Session["_ActionType"]));
+
+        if (ActionType == "View") {
+            $("#btnsave").hide();
+            $("#btnsubmit").hide();
+            $("#btncancel").hide();
+
+            document.getElementById("idviewfileCreate").style.display = "block"
+            document.getElementById("HistoryDetails").style.display = "block"
+            document.getElementById("ID_BankAccount").style.display = "block"
+        }
+        else if (ActionType == "Edit") {
+            document.getElementById("idviewfileCreate").style.display = "block"
+            document.getElementById("HistoryDetails").style.display = "block"
+        }*@
+
+       
+        var Currency = @Html.Raw(Json.Encode(ViewBag.BGList));
+       
+
+        if (model && model.ProjectStateId) {
+            $('#ProjectState').val(model.ProjectStateId);
+              FillSite();
+            $("#ProjectSite").val(model.ProjectSiteId);
+        }
+
+        //Customer
+        if (model && model.CustomerCode) {
+            $('#CustomerCode').val(model.CustomerCode);
+        }
+
+
+        $("#ExpiryDate").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeYear: true,
+            changeMonth: true,
+            minDate: new Date()
+        });
+
+
+        $("#txtValidityDate").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeYear: true,
+            changeMonth: true,
+            minDate: new Date()
+        });
+
+
+
+
+        $("#txtExRate").on('change', function () {
+            var BGAmt = document.getElementById('txtBGAmount').value;
+            var ExRate = document.getElementById('txtExRate').value;
+
+            var Result = BGAmt * ExRate;
+            $("#txtConValue").val(Result.toFixed(2));
+        });
+        $("#txtBGAmount").on('change', function () {
+            debugger;
+            var BGAmt = document.getElementById('txtBGAmount').value;
+            var ExRate = document.getElementById('txtExRate').value;
+
+            var Result = BGAmt * ExRate;
+            $("#txtConValue").val(Result.toFixed(2));
+        });
+
+        $("#Currency").on('change', function () {
+            var Currency = document.getElementById('Currency').value;
+
+            if (Currency == "INR") {
+                $("#txtExRate").val('1');
+
+                //Cal
+                var BGAmt = document.getElementById('txtBGAmount').value;
+                var Result = BGAmt * 1;
+                $("#txtConValue").val(Result);
+
+                document.getElementById("txtExRate").disabled = true;
+            }
+            else {
+                $("#txtExRate").val('');
+                $("#txtConValue").val('');
+                document.getElementById("txtExRate").disabled = false;
+            }
+
+
+        });
+
+        $("#InitiatorRemarks").on("keyup", function (e) {
+            var RemLength = $("#InitiatorRemarks").val().length;
+            document.getElementById("IdRemLength").innerHTML = RemLength;
+        });
+        $("#InitiatorNote").on("keyup", function (e) {
+            var NoteLength = $("#InitiatorNote").val().length;
+            document.getElementById("IdNoteLength").innerHTML = NoteLength;
+        });
+
+
+        //File
+        var file_input = document.getElementById('file1');
+
+        
+
+    });
+
+
+
+   
+    function FillSite() {
+        var stateId = $('#ProjectState').val();
+        $.ajax({
+            json: 'GET',
+            url: "@Url.Action("FillSiteLst", "Home")",
+            datatype: "json",
+            async: false,
+            data: { stateId: stateId },
+            success: function (LocationLst) {
+                $("#ProjectSite").html("");
+                $.each(LocationLst, function (i, SiteObj) {
+                    $("#ProjectSite").append(
+                        $('<option></option>').val(SiteObj.Id).html(SiteObj.SiteName));
+                });
+            }
+        });
+    }
+    
+    
+    function ViewUploadedFile() {
+        $("#ViewUploadedFileApprover").modal('show');
+
+    }
+    
+    function FillCustomerName() {
+        debugger;
+        var CustomerCode = $('#CustomerCode').val();
+        $.ajax({
+            json: 'GET',
+            url: "@Url.Action("FillCustomerName", "Home")",
+            datatype: "json",
+            async: false,
+            data: { CustomerCode: CustomerCode },
+            success: function (CompanyName) {
+                var customerName = CompanyName;
+
+                // Update the textbox value
+                $('#CustomerName').val(customerName);
+                $('#txtBenName').val(customerName);
+                $('#CustomerName').prop('disabled', true);
+                $('#txtBenName').prop('disabled', true);
+
+            }
+        });
+    }
+
+    
+
+    function ViewUploadDetails() {
+        debugger;
+        $('#Tbluploadfiles tbody > tr').remove();
+        $.ajax({
+            json: 'POST',
+            url: "@Url.Action("GetUploadDocumentForDownload", "Home")",
+            datatype: "json",
+            data: { RequestId: $("#RequestId").val() },
+            async: false,
+            success: function (data) {
+                $.each(data, function (index, value) {
+                   var downloadUrl = '@Url.Action("Download", "ApproverDetails")' + '?filename=' + encodeURIComponent(value.FileName);
+                    var html = '<tr>' +
+                        '<td align="center" style="display: none;">' + value.FileId + '</td>' +
+                        '<td data-toggle="tooltip" title="' + value.FileName + '">' + value.FileName + '</td>' +
+                        '<td data-toggle="tooltip" title="' + value.FileType + '">' + value.FileType + '</td>' +
+                        '<td data-toggle="tooltip" title="' + value.CreatedOn + '">' + value.CreatedOn + '</td>' +
+                        '<td data-toggle="tooltip" title="' + value.CreatedBy + '">' + value.CreatedBy + '</td>' +
+                        '<td align="center"><a href="' + downloadUrl + '"  class="btn btn-sm1 btn-info" , target="_blank" ><i class="fa fa-download"></i></a> </td>' +
+                    '</tr>'
+                    $(html).appendTo($("#Tbluploadfiles"));
+                });
+                toastr.success("File Deleted Sucessfully", "Bank Guarantee Portal");
+            }
+        });
+    }
+
+
+    function CustCode_Display() {
+        document.getElementById("IdCustCode").style.display = "block";
+    }
+
+    function Filter_CustCode() {
+        var input, filter, div, a, i;
+        input = document.getElementById("Inp_CustCode");
+        filter = input.value.toUpperCase();
+        div = document.getElementById("IdCustCode");
+        a = div.getElementsByTagName("a");
+
+        for (i = 0; i < a.length; i++) {
+            txtValue = a[i].textContent || a[i].innerText;
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                a[i].style.display = "";
+            } else {
+                a[i].style.display = "none";
+            }
+        }
+    }
+    function setCustomerCode(code) {
+        document.getElementById("CustomerCode").value = code;
+        document.getElementById("IdCustCode").style.display = "none";
+        document.getElementById("Inp_CustCode").value = "";
+        FillCustomerName();
+    }
+   
+</script>
+
+

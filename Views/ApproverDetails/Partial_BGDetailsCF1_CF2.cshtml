@@ -1,0 +1,193 @@
+﻿
+
+@using BG.Models
+@{
+    string FilePath = System.Web.Configuration.WebConfigurationManager.AppSettings["DownloadingPath"].ToString();
+}
+<style>
+   
+    th {
+        font-size: 12px;
+    }
+
+    tr {
+        font-size: 12px;
+    }
+
+    td, th {
+        padding: 0.55rem;
+    }
+    /*.amountInput {
+        text-align: right !important;
+    }*/
+
+</style>
+<div class="table-responsive">
+    <table id="Tbl_BGDetailsCF1_CF2" class="table table-striped table-bordered nowrap " cellspacing="0" border="0" style="margin-top:10px; width:100%">
+        <thead>
+            <tr>
+                <th style="display:none">Bank Id</th>
+                <th style="width:100px">BG Type</th>
+                <th style="width:100px">SBU</th>
+                <th style="width:10px; display:none">Ver</th>
+                <th style="width:100px">Beneficiary Name </th>
+                <th style="width:100px">Company</th>
+                <th style="width:110px"> Amount </th>
+                <th style="width:60px">Currency </th>
+                <th style="width:110px">Ex. Rate </th>
+                <th style="width:115px">Con. value in INR </th>
+                <th style="width:110px">Expiry Date </th>
+                <th style="width:110px">Validity Date </th>
+                <th style="width:250px">Purpose Of BG </th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (ViewBag.BGList.Count > 0)
+            {
+                foreach (var item in ViewBag.BGList)
+                {
+                    <tr>
+                        <td style="display:none">@item.BankId</td>
+                        <td>@item.BGType</td>
+                        <td>@item.SBU</td>
+                        <td style="display:none">@item.Vertical</td>
+                        <td>@item.BenName </td>
+                        <td>@item.CompCode_Name </td>
+                        <td>@item.BGAmount </td>
+                        <td>@item.BGCurrency </td>
+                        <td>@item.ExRate </td>
+                        <td>@item.ConValue </td>
+                        <td>@item.ExpiryDate </td>
+                        <td>@item.ValidityDate </td>
+                        <td>@item.PurposeOfBG </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    </div>
+<script>
+    $(document).ready(function () {
+
+        var Ini_BGAmt = @Html.Raw(Json.Encode(ViewBag.BGList));
+        console.log("Ini_BGAmt", Ini_BGAmt[0].BGAmount)
+
+
+            $("#Tbl_BGDetailsCF1_CF2").DataTable({
+                bFilter: false,
+                bLengthChange: false,
+                bInfo: false,
+                paging: false
+            });
+
+            $("#Tbl_BGDetailsCF1_CF2 tbody tr").each(function () {
+                // debugger;
+                var row = $(this);
+                // Columns to be converted to textboxes
+                var columnsToConvert = [6, 8, 9, 10, 11];
+                // Iterate through the columns and convert them to textboxes
+                columnsToConvert.forEach(function (index) {
+                    var inputId = '';
+                    if (index === 6) {
+                        var inputId = 'amountInput';
+                    }
+                    if (index === 8) {
+                        var inputId = 'exRateInput';
+                    }
+                    if (index === 10) {
+                        var inputId = 'ExpiryDateInput';
+                    }
+                    if (index === 11) {
+                        var inputId = 'ValidityDateInput';
+                    }
+                    if (index === 9) {
+                        var inputId = 'conversionValueInput';
+                    }
+
+                    if (index === 6 || index === 8) {
+                        var value = row.find('td:eq(' + index + ')').text().trim();
+                        row.find('td:eq(' + index + ')').html('<input type="text" id="' + inputId + '" name="' + inputId + '" class="form-control" style="width:131px" onkeypress="return (event.key >= \'0\' && event.key <= \'9\') || (event.key === \'.\' && this.value.indexOf(\'.\') === -1)" value="' + value + '">');
+                    }
+                    else
+                    {
+                        var value = row.find('td:eq(' + index + ')').text().trim();
+                        row.find('td:eq(' + index + ')').html('<input type="text" id="' + inputId + '" name="' + inputId + '" class="form-control" style="width:131px" onkeypress="return /[0-9.]/i.test(event.key)" value="' + value + '">');
+                    }
+
+                });
+                // Initialize datepickers for ExpiryDate and ValidityDate with unique IDs
+                var expiryDateInput = row.find('td:eq(10) input');
+                var validityDateInput = row.find('td:eq(11) input');
+                var prevBGCurrencyInput = row.find('td:eq(7)').text().trim();
+                expiryDateInput.datepicker({
+                    dateFormat: 'dd-MM-yy',
+                    changeYear: true,
+                    changeMonth: true,
+                });
+                validityDateInput.datepicker({
+                    dateFormat: 'dd-MM-yy',
+                    changeYear: true,
+                    changeMonth: true,
+                });
+               
+                // Calculate Conversion value in INR and set the default value
+                var amountInput = row.find('td:eq(6) input');
+                var exRateInput = row.find('td:eq(8) input');
+                var conversionValueInput = row.find('td:eq(9) input');
+                amountInput.on('change', function ()
+                {
+                    if (((row.find('td:eq(6) input').val())) > parseInt(Ini_BGAmt[0].BGAmount))
+                    {
+                        row.find('td:eq(6) input').val('');
+                        row.find('td:eq(9) input').val('');
+                        toastr.warning("Amount should not be greater than Initiator BG Amount", "Bank Guarantee Portal");
+                       
+                    }
+                    else
+                    {
+                        updateConversionValue(row);
+                    }
+                });
+                exRateInput.on('change', function () {
+                    updateConversionValue(row);
+                });
+                // Disable the ConversionValue input field
+                if (prevBGCurrencyInput === 'INR') {
+                    exRateInput.prop('disabled', true);
+                }
+                conversionValueInput.prop('disabled', true);
+            });
+            function updateConversionValue(row) {
+                var amount = parseFloat(row.find('td:eq(6) input').val()) || 0;
+                var exRate = parseFloat(row.find('td:eq(8) input').val()) || 0;
+                // Calculate and set the sum in "Conversion value in INR" (td 9)
+                var conversionValue = amount * exRate;
+                row.find('td:eq(9) input').val(conversionValue.toFixed(2));
+            }
+
+            $("input[name='amountInput']").keyup(function () {
+                if ($(this).val().indexOf('.') != -1) {
+                    if ($(this).val().split(".")[1].length > 2) {
+                        if (isNaN(parseFloat(this.value))) return;
+                        this.value = parseFloat(this.value).toFixed(2);
+                    }
+                }
+                return this; //for chaining
+            });
+
+            $("input[name='exRateInput']").keyup(function () {
+                if ($(this).val().indexOf('.') != -1) {
+                    if ($(this).val().split(".")[1].length > 4) {
+                        if (isNaN(parseFloat(this.value))) return;
+                        this.value = parseFloat(this.value).toFixed(4);
+                    }
+                }
+                return this; //for chaining
+            });
+
+
+            $('#amountInput').css('text-align', 'right');
+            $('#exRateInput').css('text-align', 'right');
+            $('#conversionValueInput').css('text-align', 'right');
+        });
+</script>

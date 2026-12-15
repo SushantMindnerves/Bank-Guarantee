@@ -1,0 +1,257 @@
+﻿@using System.Web.Optimization
+@using BG.Models
+@model BG.Models.AdminModel
+@{
+    ViewBag.Title = "BG";
+}
+<style>
+    .ui-widget {
+        font-size: 0.9em !important;
+    }
+</style>
+<body class="fixed-left">
+
+    <div class="content">
+        <div class="">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title" style="text-align:center">Approver Details</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <br />
+                                    <div class="row" style="border: 1px solid #e1dbdbfc">
+                                        @using (Html.BeginForm("Create", "Admin", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", role = "form", @id = "form" }))
+                                        {
+                                            <div class="col-md-12">
+                                                <div class="panel panel-primary">
+                                                    <div class="panel-heading">
+                                                        <h3 class="panel-title" style="text-align:center"> Details </h3>
+                                                    </div>
+
+                                                    @*@Html.HiddenFor(m => m.RequestId)*@
+                                                    <div class="col-md-4 m-t-10">
+                                                        <label>Employee Name :</label> <span class="MandatoryAsterick"> *</span>
+                                                        <div>
+                                                            @Html.TextBoxFor(m => m.ApproverName, new { @class = "form-control", @autocomplete = "off", placeholder = "Employee Name" })
+                                                            @Html.HiddenFor(m => m.ApproverId)
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4 m-t-10">
+                                                        <label>Employee Code :</label> <span class="MandatoryAsterick"> *</span>
+                                                        <div>
+                                                            @Html.TextBoxFor(m => m.ApproverCode, new { @class = "form-control", @autocomplete = "off", placeholder = "Employee Code" })
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-4 m-t-10">
+                                                        <label>Employee Email Id :</label> <span class="MandatoryAsterick"> *</span>
+                                                        <div>
+                                                            <div>
+
+                                                                @Html.TextBoxFor(m => m.ApproverEmail, new { @class = "form-control", @autocomplete = "off", placeholder = "Employee Email", @readonly = "readonly" })
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+
+                                                    <div class="col-md-4 m-t-10">
+                                                        <label>Domain Id :</label> <span class="MandatoryAsterick"> *</span>
+                                                        <div>
+                                                            @Html.TextBoxFor(m => m.ApproverDomain, new { @class = "form-control", @autocomplete = "off", placeholder = "Domain Id ",  @readonly = "readonly" })
+                                                        </div><br />
+                                                    </div>
+                                                    <div class="col-md-4 m-t-10">
+                                                        <label>Department :</label> <span class="MandatoryAsterick"> *</span>
+                                                        <div>
+                                                            @Html.DropDownListFor(m => m.DeptId, new SelectList(ViewBag.DeptList, "DeptId", "DeptName"), "Select Department", new { @class = "form-control" })
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-8 m-t-10"></div>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group text-right">
+                                                                <button id="btnSubmit" type="submit" class="btn btn-right btn-success"><i class="fa fa-save"></i> Submit</button>
+                                                                <button id="btnclear" type="reset" class="btn btn-right btn-success"><i class="fa fa-eraser"></i> Clear</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+
+                                    </div><br />
+
+
+                                </div>
+
+                            </div>
+
+
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+
+
+
+</body>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+
+        $("#ApproverName").autocomplete({
+            minLength: 4,
+            source: function (request, response) {
+                $.ajax('@Url.Action("GetAdminEmpList", "Admin")',{
+                type: "POST",
+                dataType: "json",
+                data: {
+                EmployeeName: request.term.toLowerCase().replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase()),
+                    SerachBy: "EmpName"
+                },
+                success: function (data) {
+                const obj = JSON.parse(data);
+                response($.map(obj, function (item) {
+                return { label: item.EmpName, value: item.EmpCode };
+                }))
+                }
+                })
+                },
+                open: function () {
+                $(this).removeClass("ui-corner-all").addClass("ui-corner-top");
+                },
+                close: function () {
+                $(this).removeClass("ui-corner-top").addClass("ui-corner-all");
+                },
+                select: function (event, ui) {
+                    $('#ApproverName').val(ui.item.label + " (" + ui.item.value + ")");
+                $("#ApproverName").val(ui.item.label + " (" + ui.item.value + ")");
+                return false;
+                },
+        });
+
+        $("#form").submit(function ()
+        {
+            if ($("#ApproverName").val() == "") {
+                toastr.warning("Employee Name is Required", "Bank Guarantee Portal");
+                return false;
+            }
+            if ($("#ApproverCode").val() == "") {
+                toastr.warning("Employee Code is Required", "Bank Guarantee Portal");
+                return false;
+            }
+            if ($("#ApproverEmail").val() == "") {
+                toastr.warning("Email Id  is Required", "Bank Guarantee Portal");
+                return false;
+            }
+
+            if ($("#ApproverDomain").val() == "") {
+                toastr.warning("Domain Id  is Required", "Bank Guarantee Portal");
+                return false;
+            }
+            if ($("#DeptId").val() == "") {
+                toastr.warning("Please select Department", "Bank Guarantee Portal");
+                return false;
+            }
+
+        });
+
+        $("#ApproverName").change(function () {
+                $.ajax({
+                    json: 'Post',
+                    url: "@Url.Action("GetAdmEmpDetails", "Admin")",
+                    datatype: "json",
+                    data: { EmpCodeName: $("#ApproverName").val() },
+                    async: false,
+                    success: function (response) {
+                        if ((response.Data != null))
+                        {
+                            $("#ApproverCode").val(response.Data.ApproverCode);
+                            $("#ApproverDomain").val(response.Data.ApproverDomain);
+                            $("#ApproverEmail").val(response.Data.ApproverEmail);
+
+                        }
+                        else
+                        {
+                            toastr.warning("Employee Data not found.", "Bank Guarantee Portal");
+                        }
+
+                    }
+                });
+
+        });
+
+        $("#ApproverCode").autocomplete({
+            minLength: 4,
+            source: function (request, response) {
+                $.ajax('@Url.Action("GetAdminEmpList", "Admin")', {
+                    type: "POST",
+                    dataType: "json",
+                    data: {
+                        EmployeeName: request.term.toLowerCase().replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase()),
+                        SerachBy: "EmpCode"
+                    },
+                    success: function (data) {
+                        const obj = JSON.parse(data);
+                        response($.map(obj, function (item) {
+                            return { label: item.EmpName, value: item.EmpCode };
+                        }))
+                    }
+                })
+            },
+            open: function () {
+                $(this).removeClass("ui-corner-all").addClass("ui-corner-top");
+            },
+            close: function () {
+                $(this).removeClass("ui-corner-top").addClass("ui-corner-all");
+            },
+            select: function (event, ui) {
+                $('#ApproverCode').val(ui.item.label + " (" + ui.item.value + ")");
+                return false;
+            },
+        });
+           $("#ApproverCode").change(function () {
+                $.ajax({
+                    json: 'Post',
+                    url: "@Url.Action("GetAdmEmpDetails", "Admin")",
+                    datatype: "json",
+                    data: { EmpCodeName: $("#ApproverCode").val() },
+                    async: false,
+                    success: function (response) {
+                        if ((response.Data != null))
+                        {
+                            $("#ApproverName").val(response.Data.ApproverName + " (" + response.Data.ApproverCode + ")");
+                            $("#ApproverCode").val(response.Data.ApproverCode);
+                            $("#ApproverDomain").val(response.Data.ApproverDomain);
+                            $("#ApproverEmail").val(response.Data.ApproverEmail);
+
+                        }
+                        else
+                        {
+                            toastr.warning("Employee Data not found.", "Bank Guarantee Portal");
+                        }
+
+                    }
+                });
+
+        });
+    });
+
+
+
+
+</script>

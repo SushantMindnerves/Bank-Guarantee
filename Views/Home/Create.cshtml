@@ -1,0 +1,1484 @@
+﻿
+@using System.Web.Optimization
+@using BG.Models
+@model BG.Models.BGModel
+@{
+    ViewBag.Title = "BG";
+}
+<style>
+    .dropbtn {
+        background-color: #04AA6D;
+        color: white;
+        padding: 16px;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+    }
+
+        .dropbtn:hover, .dropbtn:focus {
+            background-color: #3e8e41;
+        }
+
+    #Inp_CustCode {
+        box-sizing: border-box;
+        background-image: url('searchicon.png');
+        background-position: 14px 12px;
+        background-repeat: no-repeat;
+        font-size: 16px;
+        padding: 14px 20px 12px 168px;
+        border: none;
+        border-bottom: 1px solid #ddd;
+    }
+
+        #Inp_CustCode:focus {
+            outline: 3px solid #ddd;
+        }
+
+    .dropdown {
+        position: relative;
+        display: inline-block;
+    }
+
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #f6f6f6;
+        min-width: 230px;
+        overflow: auto;
+        border: 1px solid #ddd;
+        z-index: 1;
+    }
+
+        .dropdown-content a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+
+    #IdCustCode {
+        max-height: 250px;
+        overflow-y: auto;
+    }
+
+    .dropdown a:hover {
+        background-color: #ddd;
+    }
+
+    .show {
+        display: block;
+    }
+
+    #Inp_CustCode {
+        width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+    }
+
+    #IdCustCode {
+        max-height: 150px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+        #IdCustCode a {
+            display: block;
+            padding: 8px;
+            text-decoration: none;
+            color: #333;
+        }
+
+            #IdCustCode a:hover {
+                background-color: #f4f4f4;
+            }
+    .MarqueeHeading {
+        font-size: 13px;
+        color: white;
+    }
+</style>
+
+
+<body class="fixed-left">
+
+    <div class="content">
+        <div class="">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel panel-primary">
+                        <div class="panel-heading">
+                            <h3 class="panel-title" style="text-align:center">Initiator Request</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <br />
+                                    <div class="row" style="border: 1px solid #e1dbdbfc">
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading">
+                                                    <h3 class="panel-title" style="text-align:center"> Details </h3>
+                                                </div>
+
+                                                @Html.HiddenFor(m => m.RequestId)
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Request Date :</label> <span class="MandatoryAsterick"> *</span>
+                                                    <div>
+                                                        @Html.TextBoxFor(m => m.RequestDate, new { @class = "form-control", @autocomplete = "off", placeholder = "Request Date", disabled = "disabled" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Requester Name :</label> <span class="MandatoryAsterick"> *</span>
+                                                    <div>
+                                                        @Html.TextBoxFor(m => m.RequestorName, new { @class = "form-control", @autocomplete = "off", placeholder = "Requester Name", disabled = "disabled" })
+                                                    </div>
+                                                </div>
+                                                @*<div class="col-md-4 m-t-10">
+        <img src="~/Content/images/s_logo_white.png" />
+                                                                <label>Customer Code :</label> <span class="MandatoryAsterick"> *</span>
+                                                                <div>
+                                                                    @Html.DropDownList("CustomerCode", new SelectList(ViewBag.CustomerCode, "CustomerCode", "CustomerCode"), "Select Customer Code", new { @class = "form-control", @onchange = "FillCustomerName()"})
+                                                                </div>
+                                                            </div>*@
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Customer Code :</label> <span class="MandatoryAsterick"> *</span>
+                                                    <div>
+                                                        <div>
+
+                                                            @Html.TextBoxFor(m => m.CustomerCode, new { @class = "form-control", @autocomplete = "off", placeholder = "Select Customer Code", @onclick = "CustCode_Display()", @onkeypress = "return /[0-9.]/i.test(event.key)" })
+                                                            <div id="IdCustCode" class="dropdown-content">
+                                                                <input type="text" placeholder="Search Customer Code" id="Inp_CustCode" onkeyup="Filter_CustCode()" autocomplete="off">
+                                                                @foreach (var customerCode in ViewBag.CustomerCode)
+                                                                {
+                                                                    <a href="#" onclick="setCustomerCode('@customerCode.CustomerCode_CustomerName')">@customerCode.CustomerCode_CustomerName</a>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Customer Name :</label> <span class="MandatoryAsterick"> *</span>
+                                                    <div>
+                                                        @Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control", @autocomplete = "off", placeholder = "Customer Name", disabled = "disabled" })
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Project State :</label> <span class="MandatoryAsterick"> *</span>
+                                                    <div>
+                                                        @Html.DropDownListFor(m => m.ProjectState, new SelectList(ViewBag.StateList, "Id", "State"), "Select State", new { @class = "form-control", @onchange = "FillSite()" })
+                                                    </div><br />
+                                                </div>
+                                                <div class="col-md-4 m-t-10">
+                                                    <label>Project Site :</label> <span class="MandatoryAsterick"> *</span>
+                                                    <div>
+                                                        @Html.DropDownListFor(m => m.ProjectSite, new SelectList(Enumerable.Empty<SelectListItem>(), "Id", "Name"), "Select Project Site", new { @class = "form-control" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-8 m-t-10"></div>
+                                            </div>
+                                        </div>
+
+                                    </div><br />
+
+                                    <div class="row">
+
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading">
+                                                    <h3 class="panel-title" style="text-align:center">Add Details for Bank Guarantee </h3>
+                                                </div>
+                                                <div class="row ">
+                                                    <div class="col-md-10"></div>
+                                                    <span style=" font-size: 11px;color: red">Note : All fields are mandatory</span>
+
+                                                </div>
+                                                <br />
+                                                <div class="panel-body table-responsive">
+
+                                                    <table id="tblBGDetails" class="table table-striped table-bordered nowrap" width="100%" style="">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="width: 165px"> Type of BG</th>
+                                                                <th style="width: 165px"> SBU	 </th>
+                                                                @*<th style="width: 165px"> Vertical </th>*@
+                                                                <th style="width: 200px"> Beneficiary Name </th>
+                                                                <th style="width: 160px"> Company </th>
+                                                                <th style="width: 125px"> BG Amount </th>
+                                                                <th style="width: 150px"> BG Currency	</th>
+                                                                <th style="width: 125px"> Ex. Rate	</th>
+                                                                <th style="width: 150px"> Conversion value in INR </th>
+                                                                <th style="width: 200px"> Expiry Date </th>
+                                                                <th style="width: 200px"> Claim / Validity Date </th>
+                                                                <th style="width: 200px"> Purpose of BG- Brief as per Contract / Milestone </th>
+                                                                <th style="width: 200px"> BG release Brief as per Contract / Milestone </th>
+                                                                <th hidden>Bank Id</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @if (ViewBag.BGList != null && ViewBag.BGList.Count > 0)
+                                                            {
+                                                                foreach (var item in ViewBag.BGList)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@item.BGType</td>
+                                                                        <td>@item.SBU</td>
+                                                                        @*<td>@item.Vertical</td>*@
+                                                                        <td>@item.BenName </td>
+                                                                        <td>@item.CompCode_Name </td>
+                                                                        <td>@item.BGAmount </td>
+                                                                        <td>@item.BGCurrency </td>
+                                                                        <td>@item.ExRate </td>
+                                                                        <td>@item.ConValue </td>
+                                                                        <td>@item.ExpiryDate </td>
+                                                                        <td>@item.ValidityDate </td>
+                                                                        <td>@item.PurposeOfBG </td>
+                                                                        <td>@item.BGRelease </td>
+                                                                        <td hidden>@item.BankId</td>
+
+                                                                    </tr>
+                                                                }
+                                                            }
+                                                        </tbody>
+                                                        <tfoot>
+                                                            <tr>
+
+                                                                <td class="clstd" style="width: 265px;">
+
+
+                                                                    <div class="control-group">
+                                                                        @Html.DropDownList("BGType", new SelectList(ViewBag._BGMasterList, "Type", "Type"), "Select BG Type", new { @class = "form-control" })
+                                                                    </div>
+
+                                                                </td>
+                                                                <td>
+                                                                    @Html.DropDownList("BU", new SelectList(ViewBag._BUMasterList, "Name", "Name"), "Select BU", new { @class = "form-control" })
+                                                                </td>
+                                                                @*<td>
+                                                                        @Html.DropDownList("Vertical", new SelectList(ViewBag._VerticalMasterList, "Name", "Name"), "Select Vertical", new { @class = "form-control" })
+                                                                    </td>*@
+                                                                <td>
+                                                                    <input type="text" class="form-control" id="txtBenName" name="txtBenName" style="width:150px" />
+                                                                </td>
+                                                                <td>
+                                                                    @Html.DropDownList("Company", new SelectList(ViewBag._CompanyMasterList, "Name", "Name"), "Select Company", new { @class = "form-control " })
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text" class="form-control" id="txtBGAmount" placeholder="BG Amount" style="text-align:right" autocomplete="off" onkeypress="return /^(\d*\.)?\d*$/i.test(this.value + event.key)" />
+                                                                </td>
+                                                                <td>
+                                                                    @Html.DropDownList("Currency", new SelectList(ViewBag._CurrencyMasterList, "Name", "Name", ViewBag.DefaultCurrency), "Select Currency", new { @class = "form-control" })
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text" class="form-control" id="txtExRate" placeholder="Ex. Rate" style="text-align:right" autocomplete="off" onkeypress="return /^(\d*\.)?\d*$/i.test(this.value + event.key)" />
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text" class="form-control" id="txtConValue" placeholder="Conversion value in INR" style=" text-align:right" disabled />
+                                                                </td>
+                                                                <td>
+                                                                    <div style=" display:flex">
+                                                                        <input type="text" class="form-control" id="ExpiryDate" placeholder="Expiry Date" autocomplete="off" style="width:150px"  />
+                                                                        <label class="input-group-addon" for="ExpiryDate">
+                                                                            <span class="fa fa-calendar"></span>
+                                                                        </label>
+                                                                    </div>
+
+                                                                </td>
+                                                                <td>
+                                                                    <div style=" display:flex">
+
+                                                                        <input type="text" class="form-control" id="txtValidityDate" placeholder="Claim / Validity Date" autocomplete="off" style="width:150px" />
+                                                                        <label class="input-group-addon" for="txtValidityDate">
+                                                                            <span class="fa fa-calendar"></span>
+                                                                        </label>
+                                                                    </div>
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text" class="form-control" id="txtPurBG" placeholder="Text Input" />
+                                                                </td>
+                                                                <td>
+                                                                    <input type="text" class="form-control" id="txtBGRel" placeholder="Text Input" />
+                                                                </td>
+                                                            </tr>
+                                                        </tfoot>
+
+
+                                                    </table>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" style=" border: 1px solid #e1dbdbfc">
+
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading" style=" display: flex; justify-content: space-between; align-items: center;">
+                                                    <h3 class="panel-title" style="text-align:center"> File Upload </h3>
+                                                    <marquee width="90%" direction="left">
+                                                        <span id="idmarquee" class="MarqueeHeading"> Uploading any of the following is required: Contact, Term Sheet, or LOI, along with Customer Bank Details and BG drafts.</span>
+                                                    </marquee>
+                                                    <a id="idviewfileCreate" class="btn btn-sm card-right-btn" style=" border-color: white; margin-left: 11px; color: white ;display:none" data-toggle="tooltip" onclick="ViewUploadedFile()" title="View Uploaded File">View Uploaded File</a>
+                                                </div>
+
+                                                <br />
+                                                <div class="row ">
+                                                    <div class="col-md-1">
+                                                        @Html.Label(" File Type: ")<span class="MandatoryAsterick"> *</span>
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        @Html.DropDownListFor(m => m.FileType, new SelectList(ViewBag.FileType, "Text", "Value"), "Select Type", new { @class = "form-control" })
+
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="col-md-4">
+                                                            <i title=""></i> @Html.Label(" Attachment: ") <span class="MandatoryAsterick"> *</span>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <input type="file" id="file1" class="form-control-file" name="attachment" multiple />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-1">
+                                                        <input type="button" class="btn btn-primary" value="Add" id="btnAddFile" />
+                                                    </div>
+                                                    <span style="font-size: 11px;color: red">Note: 1. BG draft to be uploaded in word format and in track mode only.</span><br />
+                                                    <span style="font-size: 11px;color: red"> &nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp; 2. Maximum File Upload Size should be less than or equal to 10 MB.</span>
+                                                </div>
+                                                <div class="row" style="margin-bottom: 9px;">
+                                                    <div class="col-sm-12">
+                                                        <hr />
+                                                        <h5>File Attached Details</h5>
+                                                        <div class="form-group">
+                                                            <div id="UploadDocs">
+                                                                @Html.Partial("Partial_UploadedDocs")
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div><br />
+                                    <div class="row" style=" border: 1px solid #e1dbdbfc">
+
+                                        <div class="col-md-12">
+                                            <div class="panel panel-primary">
+                                                <div class="panel-heading">
+                                                    <h3 class="panel-title" style="text-align:center"> Remark </h3>
+                                                </div>
+                                                <div class="col-md-6 m-t-10">
+                                                    <label>Initiator Remarks:</label> <span class="MandatoryAsterick"> *</span>
+
+                                                    @Html.TextAreaFor(m => m.InitiatorRemarks, new { @class = "form-control", @autocomplete = "off", placeholder = "Text Input" })
+                                                    <div class="form-group ">
+                                                        &nbsp;&nbsp;&nbsp;<span style=" font-size: 14px"> Current Length: </span>
+                                                        <span id="IdRemLength" style=" font-size: 14px"> </span>
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="col-md-6 m-t-10">
+                                                    <label>Initiator Note if any:</label> <span class="MandatoryAsterick"> *</span>
+                                                    <div>
+                                                        @Html.TextAreaFor(m => m.InitiatorNote, new { @class = "form-control", @autocomplete = "off", placeholder = "Text Input" })
+                                                        &nbsp;<span style=" font-size: 14px"> Current Length: </span>
+                                                        <span id="IdNoteLength" style=" font-size: 14px"> </span>
+                                                    </div><br />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row" id="HistoryDetails" style="display:none">
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                    <i class="fa fa-file-archive-o"></i> @Html.Label("Request History: ")
+                                                    @if (ViewBag.RequestHistory != null)
+                                                    {
+                                                        <div id="UploadDocs">
+                                                            @Html.Partial("Partial_RequestHistory")
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div><br />
+
+                                    <div class="row">
+                                        <div class="col-md-9 m-t-10"></div>
+                                        <div class="col-md-3 m-t-10">
+                                            @if (Model.StatusId < 2)
+                                            {
+                                                <button id="btnsave" type="submit" class="btn btn-success waves-effect waves-light" onclick="SaveData();">
+                                                    Save
+                                                </button>
+                                            }
+
+                                            <button id="btnsubmit" type="submit" class="btn btn-primary waves-effect waves-light" onclick="SubmitData();">
+                                                Submit
+                                            </button>
+                                            <button id="btncancel" type="reset" class="btn btn-default waves-effect m-l-5">
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </div> <br />
+
+
+                                </div>
+
+                            </div>
+
+                            @*}*@
+
+                        </div>
+                        <input type="text" class="input_box_table" id="txtBGtblDetails" name="txtBGtblDetails" hidden />
+                        <input type="text" class="input_box_table" id="txtFiletblDetails" name="txtFiletblDetails" hidden />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+    @*Modal Pop UP*@
+
+    <div class="modal fade" id="ViewUploadedFileApprover" tabindex="-1" role="dialog" aria-labelledby="DocumentModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content" style="height: 500px;">
+                <div class="modal-header alert alert-info">
+                    <h4 class="modal-title" id="DocumentModalLabel"> <span id="lblFoldName"></span>Uploaded Document</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body" style="height:470px;overflow-y: auto;">
+
+                    @if (ViewBag.UploadedAttachment != null)
+                    {
+                        <div id="BindUploadDocsCreate">
+                            @Html.Partial("Partial_BindDocs")
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+
+
+<script type="text/javascript">
+    var ActionType;
+    const dt = new DataTransfer();
+    var fileData = new FormData();
+    $(document).ready(function () {
+
+        var sessionVal = @Html.Raw(Json.Encode(Session["_UserInfo"]));
+
+        var model = @Html.Raw(Json.Encode(Model));
+
+         ActionType = @Html.Raw(Json.Encode(Session["_ActionType"]));
+
+        if (ActionType == "View")
+        {
+            $("#btnsave").hide();
+            $("#btnsubmit").hide();
+            $("#btncancel").hide();
+
+            document.getElementById("idviewfileCreate").style.display = "block"
+            document.getElementById("HistoryDetails").style.display = "block"
+        }
+        else if (ActionType == "Edit") {
+            document.getElementById("idviewfileCreate").style.display = "block"
+            document.getElementById("HistoryDetails").style.display = "block"
+        }
+
+
+        if (model && model.ProjectStateId) {
+            $('#ProjectState').val(model.ProjectStateId);
+              FillSite();
+            $("#ProjectSite").val(model.ProjectSiteId);
+        }
+
+        $("#txtExRate").val("1");
+        document.getElementById("txtExRate").disabled = true;
+
+        $("#ExpiryDate").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeYear: true,
+            changeMonth: true,
+            minDate: new Date()
+        });
+        $("#txtValidityDate").datepicker({
+            dateFormat: 'dd-MM-yy',
+            changeYear: true,
+            changeMonth: true,
+            minDate: new Date()
+        });
+
+
+        $("body").on("click", "#btnAdd11", function () {
+
+            if (!$("#BGType").val()) {
+                toastr.warning("Please Select BG Type", "Bank Guarantee Portal");
+                return false;
+            }
+            if (!$("#BU").val()) {
+                toastr.warning("Please Select BU Type", "Bank Guarantee Portal");
+                return false;
+            }
+
+            if (!$("#Company").val()) {
+                toastr.warning("Please Select Company", "Bank Guarantee Portal");
+                return false;
+            }
+            if (!$("#txtBGAmount").val()) {
+                toastr.warning("Please Enter BG Amount", "Bank Guarantee Portal");
+                return false;
+            }
+            if (!$("#Currency").val()) {
+                toastr.warning("Please Select Currency", "Bank Guarantee Portal");
+                return false;
+            }
+            if (!$("#txtExRate").val()) {
+                toastr.warning("Please Enter Ex. Rate", "Bank Guarantee Portal");
+                return false;
+            }
+            if (!$("#txtConValue").val()) {
+                toastr.warning("Please Enter Conversion value in INR", "Bank Guarantee Portal");
+                return false;
+            }
+            if (!$("#ExpiryDate").val()) {
+                toastr.warning("Please Select Expiry Date", "Bank Guarantee Portal");
+                return false;
+            }
+            if (!$("#txtValidityDate").val()) {
+                toastr.warning("Please Select Claim / Validity Date	 ", "Bank Guarantee Portal");
+                return false;
+            }
+
+
+            var txtBgType = $("#BGType");
+            var txtSbu = $("#BU");
+           /* var txtVert = $("#Vertical");*/
+            var txtBenName = $("#txtBenName");
+            var txtCompName = $("#Company");
+            var txtBGAmount = $("#txtBGAmount");
+            var txtBGCurrency = $("#Currency");
+            var txtExRate = $("#txtExRate");
+            var txtConValue = $("#txtConValue");
+            var ExpiryDate = $("#ExpiryDate");
+            var txtValidityDate = $("#txtValidityDate");
+            var txtPurBG = $("#txtPurBG");
+            var txtBGRel = $("#txtBGRel");
+
+
+
+            //adding data into body
+            var tBody = $("#tblBGDetails > TBODY")[0];
+
+            //Add Row.
+            var row = tBody.insertRow(-1);
+
+
+
+            //Add Country cell.
+            cell = $(row.insertCell(-1));
+            cell.html(txtBgType.val());
+
+            //Add Country cell.
+            cell = $(row.insertCell(-1));
+            cell.html(txtSbu.val());
+
+
+            //Add Country cell.
+            //cell = $(row.insertCell(-1));
+            //cell.html(txtVert.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtBenName.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtCompName.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtBGAmount.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtBGCurrency.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtExRate.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtConValue.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(ExpiryDate.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtValidityDate.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtPurBG.val());
+
+            cell = $(row.insertCell(-1));
+            cell.html(txtBGRel.val());
+
+
+
+            cell = $(row.insertCell(-1));
+            var btnRemove = $("<input />");
+            btnRemove.attr("type", "button");
+            btnRemove.attr("class", "dangor-btn");
+            btnRemove.attr("onclick", "RemoveTableRow(this);");
+            btnRemove.val("Remove");
+            cell.append(btnRemove);
+
+            //Clear
+            $("#BGType").val("");
+            $("#BU").val("");
+           /* $("#Vertical").val("");*/
+            $("#txtBenName").val("");
+            $("#Company").val("");
+            $("#txtBGAmount").val("");
+            $("#Currency").val("");
+            $("#txtExRate").val("");
+            $("#txtConValue").val("");
+            $("#ExpiryDate").val("");
+            $("#txtValidityDate").val("");
+            $("#txtPurBG").val("");
+            $("#txtBGRel").val("");
+
+
+            // $("#txtBenName").val("");
+        });
+
+        $("#txtExRate").on('change', function () {
+            var BGAmt = document.getElementById('txtBGAmount').value;
+            var ExRate = document.getElementById('txtExRate').value;
+
+            var Result = BGAmt * ExRate;
+            $("#txtConValue").val(Result.toFixed(2));
+        });
+        $("#txtBGAmount").on('change', function () {
+            var BGAmt = document.getElementById('txtBGAmount').value;
+            var ExRate = document.getElementById('txtExRate').value;
+
+            var Result = BGAmt * ExRate;
+            $("#txtConValue").val(Result.toFixed(2));
+        });
+
+        $("#Currency").on('change', function () {
+            var Currency = document.getElementById('Currency').value;
+
+            if (Currency == "INR") {
+                $("#txtExRate").val('1');
+
+                //Cal
+                var BGAmt = document.getElementById('txtBGAmount').value;
+                var Result = BGAmt * 1;
+                $("#txtConValue").val(Result);
+
+                document.getElementById("txtExRate").disabled = true;
+            }
+            else {
+                $("#txtExRate").val('');
+                $("#txtConValue").val('');
+                document.getElementById("txtExRate").disabled = false;
+            }
+        });
+
+        $("#InitiatorRemarks").on("keyup", function (e) {
+            var RemLength = $("#InitiatorRemarks").val().length;
+            document.getElementById("IdRemLength").innerHTML = RemLength;
+        });
+
+        $("#InitiatorNote").on("keyup", function (e) {
+            var NoteLength = $("#InitiatorNote").val().length;
+            document.getElementById("IdNoteLength").innerHTML = NoteLength;
+        });
+
+
+        //File
+        var file_input = document.getElementById('file1');
+
+        $('#btnAddFile').click(function (e) {
+            
+            var FileType = $("#FileType").val();
+
+            if ($("#FileType").val() ==0) {
+                toastr.warning("Please Select File Type Type", "Bank Guarantee Portal");
+                return false;
+            }
+            if ($("#file1").val() == "") {
+                toastr.warning("please select  file", "Bank Guarantee Portal");
+                return false;
+            }
+
+            
+            var i, j, fn;
+            var maxSize = 10 * 1024 * 1024; // 10 MB in bytes
+
+            for (i = 0; i < file_input.files.length; ++i)
+            {
+
+                // Check file size
+                if (file_input.files[i].size > maxSize) {
+                    toastr.warning("Maximum File Upload Size should be less than or equal to 10 MB.", "Bank Guarantee Portal");
+                    continue;
+                }
+
+                console.log(file_input.files[i].name);
+                var upld = file_input.files[i].name.split('.').pop().toLowerCase();
+
+                //var check = (FileType == "BG Draft" ? (upld == 'docx' ? true : false || upld == 'DOCX' ? true : false
+                //    || upld == 'doc' ? true : false || upld == 'DOC' ? true : false) : true);
+
+                /*  var check = (FileType == "BG Draft") ? ['docx', 'doc', 'rtf', 'docm', 'dotx','dotm'].includes(upld) : true;*/
+
+                var check = true; // Default check value
+
+                // Validate file extensions based on the FileType
+                if (FileType == "BG Draft") {
+
+                    check = ['docx', 'doc', 'rtf', 'docm', 'dotx', 'dotm'].includes(upld); // Word document formats
+
+                } else if (FileType == "Calculations of BG") {
+
+                    check = ['xls', 'xlsx', 'xlsm', 'xlsb'].includes(upld); // Excel formats
+                }
+                if (check) {
+
+                    if (dt.items.length > 0) {
+                        var isexist = false;
+                        for (let j = 0; j < dt.items.length; j++) {
+                            
+                            if (file_input.files[i].name === dt.items[j].getAsFile().name) {
+                                isexist = true;
+                            }
+                        }
+                        if (!isexist) {
+                            dt.items.add(file_input.files[i]);
+                        } else
+                            continue;
+
+                    }
+                    else {
+                        dt.items.add(file_input.files[i]);
+                    }
+
+                    fn = file_input.files[i].name;
+                    var row = file_table_uploaded.insertRow();
+                    $(row).addClass("odd");
+                    var cell_FileName = row.insertCell();
+                    $(cell_FileName).addClass("sorting_1");
+                    var cell_FileType = row.insertCell();
+                    var cell_FileSize = row.insertCell();
+                    var cell1 = row.insertCell();
+
+                    var cell4 = null;
+                    
+                    var MB = BytesToMB(file_input.files[i].size);
+
+                    cell_FileName.innerHTML = "<span>" + fn + "</span>"; //cell1
+                    cell_FileType.innerHTML = "<span>" + FileType + "</span>"; //cell 2
+                   /* cell_FileSize.innerHTML = "<span>" + file_input.files[i].size + "</span>"; */
+                    cell_FileSize.innerHTML = "<span>" + MB + "</span>"; 
+                    var itemCount = dt.items.length - 1;
+                    $(cell1).addClass("dt-center");
+                    $(cell_FileType).addClass("dt-center");
+
+
+                    cell1.innerHTML = "<a href=\"javascript:void(0)\" class=\"btn btn-sm btn-danger init\" id=\"btnDelete\" onclick=\"RemoveAttachment('" + fn + "',$(this))\" data-toggle=\"tooltip\" title=\"Delete Attachment\"><i class=\"fa fa-close\"></i></a> <span class=\"init\"> </span>"; //cell_FileType
+                    fileData.append(file_input.files[i].name, file_input.files[i]);
+                    console.log("File Details", fileData)
+                }
+                else
+                {
+                    if (FileType == "BG Draft") {
+                        toastr.warning("BG draft to be uploaded in word format and in track mode only. ", "Bank Guarantee Portal");
+                    }
+                    else if (FileType == "Calculations of BG") {
+                        toastr.warning("Calculations of BG to be uploaded in Excel only. ", "Bank Guarantee Portal");
+                    }
+                    $("#file1").val('');
+                }
+            }
+
+            file_input.files = dt.files;
+
+            console.log("files: " + file_input.files.length);
+            document.getElementById("FileType").selectedIndex = 0;
+            $("#file1").val('');
+        });
+
+    });
+
+
+
+    function RemoveTableRow(button, Id) {
+        var row = $(button).closest("TR");
+        //   var name = $("TD", row).eq(0).html();
+        if (confirm("Do you want to remove?")) {
+            //Get the reference of the Table.
+            var table = $("#tblBGDetails")[0];
+            //Delete the Table row using it's Index.
+            table.deleteRow(row[0].rowIndex);
+            if (Id != 0) {
+                DeleteTimesheetRecord(Id);
+            }
+        }
+    };
+
+
+    function FillSite() {
+        var stateId = $('#ProjectState').val();
+        $.ajax({
+            json: 'GET',
+            url: "@Url.Action("FillSiteLst", "Home")",
+            datatype: "json",
+            async: false,
+            data: { stateId: stateId },
+            success: function (LocationLst) {
+                $("#ProjectSite").html("");
+                $.each(LocationLst, function (i, SiteObj) {
+                    $("#ProjectSite").append(
+                        $('<option></option>').val(SiteObj.Id).html(SiteObj.SiteName));
+                });
+            }
+        });
+    }
+
+    function RemoveAttachment(filename, td) {
+        for (let i = 0; i < dt.items.length; i++) {
+            // Correspondance du fichier et du nom
+            console.log(dt.items[i].getAsFile().name);
+            if (filename === dt.items[i].getAsFile().name) {
+                // Suppression du fichier dans l'objet DataTransfer
+                dt.items.remove(i);
+                td.closest('tr').remove();
+                continue;
+            }
+        }
+        document.getElementById('file1').files = dt.files;
+    }
+
+    function SubmitData() {
+        if (!$("#CustomerCode").val()) {
+            toastr.warning("Please Select Customer Code", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#ProjectState").val()) {
+            toastr.warning("Please Select Project State", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#ProjectSite").val()) {
+            toastr.warning("Please Select Project Site", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#BGType").val()) {
+            toastr.warning("Please Select BG Type", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#BU").val()) {
+            toastr.warning("Please Select BU Type", "Bank Guarantee Portal");
+            return false;
+        }
+        //if (!$("#Vertical").val()) {
+        //    toastr.warning("Please Select Vertical", "Bank Guarantee Portal");
+        //    return false;
+        //}
+        if (!$("#Company").val()) {
+            toastr.warning("Please Select Company", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#txtBGAmount").val()) {
+            toastr.warning("Please Enter BG Amount", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#Currency").val()) {
+            toastr.warning("Please Select Currency", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#txtExRate").val()) {
+            toastr.warning("Please Enter Ex. Rate", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#txtConValue").val()) {
+            toastr.warning("Please Enter Conversion value in INR", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#ExpiryDate").val()) {
+            toastr.warning("Please Select Expiry Date", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#txtValidityDate").val()) {
+            toastr.warning("Please Select Claim / Validity Date	 ", "Bank Guarantee Portal");
+            return false;
+        }
+
+
+        //if (document.getElementById("tblBGDetails").rows.length==2) {
+        //    toastr.warning("Bank Guarantee Details is Mandatory", "Bank Guarantee Portal");
+        //    return false;
+        //}
+
+            //document.getElementById("tblBGDetails").rows.length;
+            //var rowCount = $('#tblBGDetails >tbody >tr').length;
+
+            //if (rowCount <= 0) {
+            //    toastr.warning("Please add record first.", "Bank Guarantee Portal");
+            //    return false;
+            //}
+
+        var checkContract = false;
+        var checkTermSheet = false;
+        var checkLOI = false;
+        var checkFileTypeCust = false;
+        var checkFileTypeBG = false;
+        var checkFileTypeCalculationsofBG = false;
+
+
+        $("#file_table_uploaded > tbody > tr").each(function () {
+            console.log("FileName", $(this).find('td').eq(0).text())
+            if ($(this).find('td').eq(0).text() && $(this).find('td').eq(0).text() != "No data available in table") {
+
+                //First 3
+                if ($(this).find('td').eq(1).text() == 'Contract') {
+                    checkContract = true;
+                }
+                if ($(this).find('td').eq(1).text() == 'Term sheet') {
+                    checkTermSheet = true;
+                }
+                if ($(this).find('td').eq(1).text() == 'LOI') {
+                    checkLOI = true;
+                }
+
+                //Close
+                if ($(this).find('td').eq(1).text() == 'Customer Bank Details') {
+                    checkFileTypeCust = true;
+                }
+
+                if ($(this).find('td').eq(1).text() == 'BG Draft') {
+                    checkFileTypeBG = true;
+                }
+
+                if ($(this).find('td').eq(1).text() == 'Calculations of BG') {
+                    checkFileTypeCalculationsofBG = true;
+                }
+            }
+        });
+
+        if (ActionType != "Edit")
+        {
+            if (!checkContract && !checkTermSheet && !checkLOI) {
+                toastr.warning("Contract Or Term sheet Or LOI File is Mandatory.", "Bank Guarantee Portal");
+                return false;
+            }
+
+            if (!checkFileTypeCust) {
+                toastr.warning("Customer Bank Details File is Mandatory.", "Bank Guarantee Portal");
+                return false;
+            }
+
+            if (!checkFileTypeBG) {
+                toastr.warning("BG Draft File is Mandatory.", "Bank Guarantee Portal");
+                return false;
+            }
+
+            if (!checkFileTypeCalculationsofBG) {
+                toastr.warning("Calculations of BG File is Mandatory.", "Bank Guarantee Portal");
+                return false;
+            }
+        }
+
+        if (!$("#InitiatorRemarks").val()) {
+            toastr.warning("Please Enter Initiator Remarks", "Bank Guarantee Portal");
+            return false;
+        }
+
+        if (!$("#InitiatorNote").val()) {
+            toastr.warning("Please Enter Initiator Note", "Bank Guarantee Portal");
+            return false;
+        }
+        AddBGDetails();
+
+
+        var _TableBGData = [];
+        var _activeDate = $("#txtActiveDate").val();
+
+        $("#tblBGDetails > tbody > tr").each(function () {
+            console.log("aaa", $(this).find('td').eq(0).text())
+            /*if ($(this).find('td').eq(0).text() && $(this).find('td').eq(0).text() != "No data available in table") {*/
+            if ($(this).find('td').eq(5).text() != "\n                                                                \n                                                            ")
+            {
+                _TableBGData.push({
+                    BgType: $(this).find('td').eq(0).text(),
+                    SBU: $(this).find('td').eq(1).text(),
+                    /*Vertical: $(this).find('td').eq(2).text(),*/
+                    BenName: $(this).find('td').eq(2).text(),
+                    CompCode_Name: $(this).find('td').eq(3).text(),
+                    BGAmount: $(this).find('td').eq(4).text(),
+                    BGCurrency: $(this).find('td').eq(5).text(),
+                    ExRate: $(this).find('td').eq(6).text(),
+                    ConValue: $(this).find('td').eq(7).text(),
+                    ExpiryDate: $(this).find('td').eq(8).text(),
+                    ValidityDate: $(this).find('td').eq(9).text(),
+                    PurposeOfBG: $(this).find('td').eq(10).text(),
+                    BGRelease: $(this).find('td').eq(11).text(),
+                });
+            }
+        });
+
+        $("#txtBGtblDetails").val(JSON.stringify(_TableBGData));
+
+        //File Details
+        var _TableFileData = [];
+        $("#file_table_uploaded > tbody > tr").each(function () {
+            console.log("FileName", $(this).find('td').eq(0).text())
+            if ($(this).find('td').eq(0).text() && $(this).find('td').eq(0).text() != "No data available in table")
+             {
+                _TableFileData.push({
+                    FileName: $(this).find('td').eq(0).text(),
+                    FileType: $(this).find('td').eq(1).text(),
+
+                });
+            }
+        });
+
+        $("#txtFiletblDetails").val(JSON.stringify(_TableFileData));
+
+        SubmitDetails();
+    }
+
+
+    function SubmitDetails() {
+        fileData.append("RequestIdStr", $("#RequestId").val());
+         /*fileData.append("RequestDate", $("#RequestDate").val());*/
+        fileData.append("CustCode", $("#CustomerCode").val());
+        fileData.append("CustName", $("#CustomerName").val());
+        fileData.append("ProjectState", $("#ProjectState").val());
+        fileData.append("ProjSite", $("#ProjectSite").val());
+        fileData.append("Remarks", $("#InitiatorRemarks").val());
+        fileData.append("Note", $("#InitiatorNote").val());
+
+        var _txtArray = $("#txtBGtblDetails").val();
+        fileData.append('LstBankDetails', _txtArray);
+
+        var _txtBGtblArray = $("#txtFiletblDetails").val();
+        fileData.append('LstFileDetails', _txtBGtblArray);
+
+        txtFiletblDetails
+
+        $.ajax({
+            url: "@Url.Action("SubmitBG", "Home")",
+            type: "POST",
+            contentType: false,
+            processData: false,
+            data: fileData ,
+            success: function (result)
+            {
+                 if (!result)
+                {
+                     window.location.href = "@Url.Action("Index", "Login")";
+                }
+                var msg = result.Msg;
+                var IsSuccess = result.IsSuccess;
+               if (IsSuccess) {
+                   //toastr.success(msg, "Bank Guarantee Portal");
+                   window.location.href = "@Url.Action("Index", "Task")";
+               } else {
+                   toastr.warning(msg, "Bank Guarantee Portal");
+               }
+            },
+            error: function (err) {
+                alert(err.statusText);
+            }
+        });
+
+
+
+    }
+
+    function SaveData() {
+
+        if (!$("#ProjectState").val()) {
+            toastr.warning("Please Select Project State", "Bank Guarantee Portal");
+            return false;
+        }
+
+
+        if (!$("#BGType").val()) {
+            toastr.warning("Please Select BG Type", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#BU").val()) {
+            toastr.warning("Please Select BU Type", "Bank Guarantee Portal");
+            return false;
+        }
+        //if (!$("#Vertical").val()) {
+        //    toastr.warning("Please Select Vertical", "Bank Guarantee Portal");
+        //    return false;
+        //}
+        if (!$("#Company").val()) {
+            toastr.warning("Please Select Company", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#txtBGAmount").val()) {
+            toastr.warning("Please Enter BG Amount", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#Currency").val()) {
+            toastr.warning("Please Select Currency", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#txtExRate").val()) {
+            toastr.warning("Please Enter Ex. Rate", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#txtConValue").val()) {
+            toastr.warning("Please Enter Conversion value in INR", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#ExpiryDate").val()) {
+            toastr.warning("Please Select Expiry Date", "Bank Guarantee Portal");
+            return false;
+        }
+        if (!$("#txtValidityDate").val()) {
+            toastr.warning("Please Select Claim / Validity Date	 ", "Bank Guarantee Portal");
+            return false;
+        }
+
+        //var checkContract = false;
+        //var checkTermSheet = false;
+        //var checkLOI = false;
+
+        //var checkFileTypeCust = false;
+        //var checkFileTypeBG = false;
+
+
+        //$("#file_table_uploaded > tbody > tr").each(function () {
+        //    console.log("FileName", $(this).find('td').eq(0).text())
+        //    if ($(this).find('td').eq(0).text() && $(this).find('td').eq(0).text() != "No data available in table") {
+
+        //        //First 3
+        //        if ($(this).find('td').eq(1).text() == 'Contract') {
+        //            checkContract = true;
+        //        }
+        //        if ($(this).find('td').eq(1).text() == 'Term sheet') {
+        //            checkTermSheet = true;
+        //        }
+        //        if ($(this).find('td').eq(1).text() == 'LOI') {
+        //            checkLOI = true;
+        //        }
+
+        //        //Close
+        //        if ($(this).find('td').eq(1).text() == 'Customer Bank Details') {
+        //            checkFileTypeCust = true;
+        //        }
+
+        //        if ($(this).find('td').eq(1).text() == 'BG Draft') {
+        //            checkFileTypeBG = true;
+        //        }
+        //    }
+        //});
+
+
+            //if (!checkContract && !checkTermSheet && !checkLOI) {
+            //    toastr.warning("Contract Or Term sheet Or LOI File is Mandatory.", "Bank Guarantee Portal");
+            //    return false;
+            //}
+
+            //if (!checkFileTypeCust) {
+            //    toastr.warning("Customer Bank Details File is Mandatory.", "Bank Guarantee Portal");
+            //    return false;
+            //}
+
+            //if (!checkFileTypeBG) {
+            //    toastr.warning("BG Draft File is Mandatory.", "Bank Guarantee Portal");
+            //    return false;
+            //}
+
+
+        //if (!$("#InitiatorRemarks").val()) {
+        //    toastr.warning("Please Enter Initiator Remarks", "Bank Guarantee Portal");
+        //    return false;
+        //}
+
+        //if (!$("#InitiatorNote").val()) {
+        //    toastr.warning("Please Enter Initiator Note", "Bank Guarantee Portal");
+        //    return false;
+        //}
+
+
+
+        AddBGDetails();
+
+        var _TableBGData = [];
+        var _activeDate = $("#txtActiveDate").val();
+
+        $("#tblBGDetails > tbody > tr").each(function () {
+            console.log("aaa", $(this).find('td').eq(0).text())
+            /*if ($(this).find('td').eq(0).text() && $(this).find('td').eq(0).text() != "No data available in table") {*/
+            if ($(this).find('td').eq(5).text() != "\n                                                                \n                                                            ") {
+                _TableBGData.push({
+                    RequestId: $("#RequestId").val(),
+                    BgType: $(this).find('td').eq(0).text(),
+                    SBU: $(this).find('td').eq(1).text(),
+                    /*Vertical: $(this).find('td').eq(2).text(),*/
+                    BenName: $(this).find('td').eq(2).text(),
+                    CompCode_Name: $(this).find('td').eq(3).text(),
+                    BGAmount: $(this).find('td').eq(4).text(),
+                    BGCurrency: $(this).find('td').eq(5).text(),
+                    ExRate: $(this).find('td').eq(6).text(),
+                    ConValue: $(this).find('td').eq(7).text(),
+                    ExpiryDate: $(this).find('td').eq(8).text(),
+                    ValidityDate: $(this).find('td').eq(9).text(),
+                    PurposeOfBG: $(this).find('td').eq(10).text(),
+                    BGRelease: $(this).find('td').eq(11).text(),
+                    BankId: $(this).find('td').eq(12).text(),
+                });
+            }
+        });
+
+        $("#txtBGtblDetails").val(JSON.stringify(_TableBGData));
+
+
+       // File Details
+        var _TableFileData = [];
+        $("#file_table_uploaded > tbody > tr").each(function () {
+            console.log("FileName", $(this).find('td').eq(0).text())
+            if ($(this).find('td').eq(0).text() && $(this).find('td').eq(0).text() != "No data available in table") {
+                _TableFileData.push({
+                    FileName: $(this).find('td').eq(0).text(),
+                    FileType: $(this).find('td').eq(1).text(),
+
+                });
+            }
+        });
+        $("#txtFiletblDetails").val(JSON.stringify(_TableFileData));
+
+
+        SaveDetails();
+    }
+
+    function SaveDetails() {
+        
+        fileData.append("RequestIdStr", $("#RequestId").val());
+        /*fileData.append("RequestDate", $("#RequestDate").val());*/
+        fileData.append("CustCode", $("#CustomerCode").val());
+        fileData.append("CustName", $("#CustomerName").val());
+        fileData.append("ProjectState", $("#ProjectState").val());
+        fileData.append("ProjSite", $("#ProjectSite").val());
+        fileData.append("Remarks", $("#InitiatorRemarks").val());
+        fileData.append("Note", $("#InitiatorNote").val());
+
+        var _txtArray = $("#txtBGtblDetails").val();
+        fileData.append('LstBankDetails', _txtArray);
+        var _txtBGtblArray = $("#txtFiletblDetails").val();
+        fileData.append('LstFileDetails', _txtBGtblArray);
+
+
+        $.ajax({
+            url: '@Url.Action("SaveBGDetails", "Home")',
+            type: "POST",
+            contentType: false,
+            processData: false,
+            data: fileData ,
+            success: function (result)
+            {
+                if (!result) {
+                    window.location.href = "@Url.Action("Index", "Login")";
+                }
+
+                var msg = result.Msg;
+                var IsSuccess = result.IsSuccess;
+                if (IsSuccess) {
+                    window.location.href = '@Url.Action("Index", "Task")';
+
+                } else {
+                    toastr.warning(msg, "Bank Guarantee Portal");
+                }
+            },
+            error: function (err) {
+                alert(err.statusText);
+            }
+        });
+
+    }
+
+    $('#txtExRate').keyup(function () {
+        if ($(this).val().indexOf('.') != -1) {
+            if ($(this).val().split(".")[1].length > 4) {
+                if (isNaN(parseFloat(this.value))) return;
+                this.value = parseFloat(this.value).toFixed(4);
+            }
+        }
+        return this; //for chaining
+    });
+
+    $('#txtBGAmount').keyup(function () {
+        if ($(this).val().indexOf('.') != -1) {
+            if ($(this).val().split(".")[1].length > 2) {
+                if (isNaN(parseFloat(this.value))) return;
+                this.value = parseFloat(this.value).toFixed(2);
+            }
+        }
+        return this; //for chaining
+    });
+
+
+    function ViewUploadedFile() {
+        $("#ViewUploadedFileApprover").modal('show');
+
+    }
+
+
+    function AddBGDetails() {
+        var txtBgType = $("#BGType");
+        var txtSbu = $("#BU");
+        /*var txtVert = $("#Vertical");*/
+        var txtBenName = $("#txtBenName");
+        var txtCompName = $("#Company");
+        var txtBGAmount = $("#txtBGAmount");
+        var txtBGCurrency = $("#Currency");
+        var txtExRate = $("#txtExRate");
+        var txtConValue = $("#txtConValue");
+        var ExpiryDate = $("#ExpiryDate");
+        var txtValidityDate = $("#txtValidityDate");
+        var txtPurBG = $("#txtPurBG");
+        var txtBGRel = $("#txtBGRel");
+
+
+
+       // adding data into body
+        var tBody = $("#tblBGDetails > TBODY")[0];
+
+        //Add Row.
+        var row = tBody.insertRow(-1);
+
+
+
+       // Add Country cell.
+        cell = $(row.insertCell(-1));
+        cell.html(txtBgType.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtSbu.val());
+
+
+        //cell = $(row.insertCell(-1));
+        //cell.html(txtVert.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtBenName.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtCompName.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtBGAmount.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtBGCurrency.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtExRate.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtConValue.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(ExpiryDate.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtValidityDate.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtPurBG.val());
+
+        cell = $(row.insertCell(-1));
+        cell.html(txtBGRel.val());
+
+
+
+        cell = $(row.insertCell(-1));
+
+        //Clear
+        $("#BGType").val("");
+        $("#BU").val("");
+       /* $("#Vertical").val("");*/
+        $("#txtBenName").val("");
+        $("#Company").val("");
+        $("#txtBGAmount").val("");
+        $("#Currency").val("");
+        $("#txtExRate").val("");
+        $("#txtConValue").val("");
+        $("#ExpiryDate").val("");
+        $("#txtValidityDate").val("");
+        $("#txtPurBG").val("");
+        $("#txtBGRel").val("");
+    }
+
+    function FillCustomerName() {
+        var CustomerCode = $('#CustomerCode').val();
+        $.ajax({
+            json: 'GET',
+            url: "@Url.Action("FillCustomerName", "Home")",
+            datatype: "json",
+            async: false,
+            data: { CustomerCode: CustomerCode },
+            success: function (CompanyName) {
+                var customerName = CompanyName;
+
+                // Update the textbox value
+                $('#CustomerName').val(customerName);
+                $('#txtBenName').val(customerName);
+                $('#CustomerName').prop('disabled', true);
+                $('#txtBenName').prop('disabled', true);
+
+            }
+        });
+    }
+
+
+    function CustCode_Display() {
+        document.getElementById("IdCustCode").style.display = "block";
+    }
+
+    function Filter_CustCode() {
+        var input, filter, div, a, i;
+        input = document.getElementById("Inp_CustCode");
+        filter = input.value.toUpperCase();
+        div = document.getElementById("IdCustCode");
+        a = div.getElementsByTagName("a");
+
+        for (i = 0; i < a.length; i++) {
+            txtValue = a[i].textContent || a[i].innerText;
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                a[i].style.display = "";
+            } else {
+                a[i].style.display = "none";
+            }
+        }
+    }
+
+    function setCustomerCode(code, name) {
+        document.getElementById("CustomerCode").value = code;
+        document.getElementById("IdCustCode").style.display = "none";
+        document.getElementById("Inp_CustCode").value = "";
+        FillCustomerName();
+    }
+
+    function BytesToMB(bytes)
+    {
+        var megabytes = bytes / (1024 * 1024);
+        return megabytes.toFixed(2);
+    }
+</script>
